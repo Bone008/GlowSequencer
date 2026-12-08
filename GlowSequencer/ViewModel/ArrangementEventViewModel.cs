@@ -13,17 +13,21 @@ namespace GlowSequencer.ViewModel
         private readonly ArrangementEvent model;
 
         public float TimeSeconds { get { return model.Time; } set { model.Time = value; } }
-        public Guid ArrangementId => model.ArrangementId;
+        public Guid ArrangementId { get { return model.ArrangementId; } }
         public string ArrangementName
         {
             get
             {
                 var arrangement = sequencer.GetModel().ClubArrangements
                     .FirstOrDefault(a => a.Id == model.ArrangementId);
+                if (model.ArrangementId == ClubArrangement.LegacyArrangementId)
+                    return "Legacy";
                 return arrangement?.Name ?? "Unknown arrangement";
             }
         }
-        public double DisplayOffset => TimeSeconds * sequencer.TimePixelScale;
+        // The marker graphic is 16 px wide. Offset it by half its width so its
+        // vertical line is centred on the exact event time.
+        public double DisplayOffset => TimeSeconds * sequencer.TimePixelScale - 8;
 
         public ArrangementEventViewModel(SequencerViewModel sequencer, ArrangementEvent model)
         {
@@ -50,6 +54,15 @@ namespace GlowSequencer.ViewModel
         {
             if (e.PropertyName == nameof(ClubArrangement.Name))
                 Notify(nameof(ArrangementName));
+        }
+
+        public void SetArrangement(Guid arrangementId)
+        {
+            if (model.ArrangementId == arrangementId)
+                return;
+
+            model.ArrangementId = arrangementId;
+            Notify(nameof(ArrangementName));
         }
 
         public ArrangementEvent GetModel() => model;
