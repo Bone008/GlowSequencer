@@ -32,6 +32,9 @@ namespace GlowSequencer.ViewModel
             }
         }
         public bool IsFreeformMode => VisualizationMode == 1;
+        public bool CanDeleteSelectedArrangement =>
+            SelectedArrangement != null && !SelectedArrangement.IsLegacy &&
+            Arrangements.Count(a => !a.IsLegacy) > 1;
         public ReadOnlyContinuousCollection<VisualizedTrackViewModel> VisualizedTracks { get; private set; }
         public ObservableCollection<ClubArrangement> Arrangements => sequencer == null ? new ObservableCollection<ClubArrangement>() : sequencer.GetModel().ClubArrangements;
         public ObservableCollection<ArrangementEvent> ArrangementEvents => sequencer == null ? new ObservableCollection<ArrangementEvent>() : sequencer.GetModel().ArrangementEvents;
@@ -85,6 +88,7 @@ namespace GlowSequencer.ViewModel
             _selectedArrangement = value;
             VisualizationMode = value != null && value.IsLegacy ? 0 : 1;
             Notify(nameof(SelectedArrangement));
+            Notify(nameof(CanDeleteSelectedArrangement));
             return true;
         }
 
@@ -122,6 +126,7 @@ namespace GlowSequencer.ViewModel
                 ApplyArrangementForTime();
             }
             Notify(nameof(Arrangements));
+            Notify(nameof(CanDeleteSelectedArrangement));
         }
 
         private void OnIsEnabledChanged()
