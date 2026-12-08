@@ -82,7 +82,7 @@
                     </ItemsControl.ItemContainerStyle>
                     <ItemsControl.ItemTemplate>
                         <DataTemplate DataType="{x:Type vm:VisualizedTrackViewModel}">
-                            <Border Width="115" Height="36" Background="#303030"
+                            <Border Width="180" Height="36" Background="#303030"
                                     BorderBrush="#777777" BorderThickness="1" CornerRadius="3"
                                     Padding="2" Cursor="SizeAll" RenderTransformOrigin="0.5,0.5"
                                     MouseLeftButtonDown="Club_MouseLeftButtonDown"
@@ -97,7 +97,7 @@
                                            HorizontalContentAlignment="Right" VerticalContentAlignment="Center"
                                            Width="55" FontSize="11" Foreground="White"
                                            Content="{Binding Label}"/>
-                                    <Path Margin="1" VerticalAlignment="Center" Width="22" Height="30"
+                                    <Path Margin="1" VerticalAlignment="Center"
                                           Stroke="LightGray" StrokeThickness="3"
                                           Data="M52.25,520.75c-9,0-16-4-16-14s8-15,8-15l-4.5-201c0,0-0.75-15.5-1.75-21.75S15,140.5,15,126.75
 		                              s1.75-31.5,3.5-39.5s14.25-58,15.125-60s-1.458-6.417,1.542-9.25s11.999-7.667,19.333-7.667S70.833,15.167,73.833,18
