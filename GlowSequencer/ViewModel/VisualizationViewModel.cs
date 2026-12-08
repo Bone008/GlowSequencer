@@ -59,18 +59,31 @@ namespace GlowSequencer.ViewModel
             VisualizedTracks.CollectionChanged += OnVisualizedTracksChanged;
             TimelineArrangementEvents = sequencer.GetModel().ArrangementEvents.Select(e => new ArrangementEventViewModel(sequencer, e));
 
+            EnsureBuiltInArrangements();
+
             ForwardPropertyEvents(nameof(sequencer.CursorPosition), sequencer, OnCursorPositionChanged, true);
             ForwardPropertyEvents(nameof(IsEnabled), this, OnIsEnabledChanged);
             ForwardCollectionEvents(Arrangements, OnArrangementsChanged);
 
-            SelectedArrangement = Arrangements.FirstOrDefault();
+            SelectedArrangement = Arrangements.FirstOrDefault(a => !a.IsLegacy);
+        }
+
+        private void EnsureBuiltInArrangements()
+        {
+            if (!Arrangements.Any(a => a.IsLegacy))
+                Arrangements.Add(ClubArrangement.CreateLegacy());
+
+            if (!Arrangements.Any(a => !a.IsLegacy))
+                Arrangements.Insert(0, new ClubArrangement("Arrangement 1"));
         }
 
         private bool SetSelectedArrangement(ClubArrangement value)
         {
             if (_selectedArrangement == value)
                 return false;
+
             _selectedArrangement = value;
+            VisualizationMode = value != null && value.IsLegacy ? 0 : 1;
             Notify(nameof(SelectedArrangement));
             return true;
         }
@@ -138,7 +151,7 @@ namespace GlowSequencer.ViewModel
                 .LastOrDefault();
 
             ClubArrangement arrangement = activeEvent == null
-                ? SelectedArrangement
+                ? Arrangements.FirstOrDefault(a => !a.IsLegacy)
                 : Arrangements.FirstOrDefault(a => a.Id == activeEvent.ArrangementId);
 
             SetSelectedArrangement(arrangement);
@@ -151,6 +164,9 @@ namespace GlowSequencer.ViewModel
                 return;
 
             _displayedArrangement = arrangement;
+            if (arrangement == null || arrangement.IsLegacy)
+                return;
+
             int index = 0;
             foreach (var vm in VisualizedTracks)
             {
@@ -233,17 +249,18 @@ namespace GlowSequencer.ViewModel
 
         public void CreateArrangement()
         {
-            var arrangement = new ClubArrangement("Arrangement " + (Arrangements.Count + 1));
-            foreach (var vm in VisualizedTracks)
-                arrangement.Placements.Add(new ClubPlacement(vm.track.VisualizationId, vm.PositionX, vm.PositionY, vm.Rotation));
-
-            Arrangements.Add(arrangement);
+            int number = Arrangements.Count(a => !a.IsLegacy) + 1;
+            var arrangement = new ClubArrangement("Arrangement " + number);
+            Arrangements.Insert(Arrangements.Count(a => !a.IsLegacy), arrangement);
             SelectedArrangement = arrangement;
         }
 
         public void DeleteSelectedArrangement()
         {
-            if (SelectedArrangement == null)
+            if (SelectedArrangement == null || SelectedArrangement.IsLegacy)
+                return;
+
+            if (Arrangements.Count(a => !a.IsLegacy) <= 1)
                 return;
 
             Guid id = SelectedArrangement.Id;
@@ -292,6 +309,15 @@ namespace GlowSequencer.ViewModel
         {
             if (eventViewModel != null && sequencer != null)
                 sequencer.CursorPosition = eventViewModel.TimeSeconds;
+        }
+
+        public void SetEventArrangement(ArrangementEventViewModel eventViewModel, ClubArrangement arrangement)
+        {
+            if (eventViewModel == null || arrangement == null)
+                return;
+
+            eventViewModel.SetArrangement(arrangement.Id);
+            ApplyArrangementForTime();
         }
 
         [Obsolete("only for designer", true)]
