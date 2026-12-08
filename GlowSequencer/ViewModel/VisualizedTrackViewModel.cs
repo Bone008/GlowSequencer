@@ -1,32 +1,28 @@
-﻿using GlowSequencer.Model;
-using GlowSequencer.Util;
+using GlowSequencer.Model;
 using System;
-using System.Collections.Generic;
-using System.Globalization;
-using System.Linq;
 using System.Windows.Media;
 
 namespace GlowSequencer.ViewModel
 {
     public class VisualizedTrackViewModel : Observable
     {
-        //private static readonly MoreVibrantColorConverter VIBRANT_COLOR_CONVERTER = new MoreVibrantColorConverter();
-        //private static Color MakeVibrant(Color c) { return (Color)VIBRANT_COLOR_CONVERTER.Convert(c, typeof(Color), null, CultureInfo.InvariantCulture); }
-
-
         internal readonly Track track;
         private Color _currentColor = Colors.Black;
+        private double _positionX;
+        private double _positionY;
+        private double _rotation;
 
         public Color CurrentColor { get { return _currentColor; } set { SetProperty(ref _currentColor, value); } }
-        //public bool IsColorBright => ColorUtil.GetPerceivedBrightness(MakeVibrant(_currentColor)) > 0.5;
-
         public string Label => track.Label;
+        public double PositionX { get { return _positionX; } set { SetProperty(ref _positionX, value); } }
+        public double PositionY { get { return _positionY; } set { SetProperty(ref _positionY, value); } }
+        public double Rotation { get { return _rotation; } set { SetProperty(ref _rotation, value); } }
 
-        public VisualizedTrackViewModel(Track track)
+        public VisualizedTrackViewModel(Track track, double x = 0, double y = 0)
         {
             this.track = track;
-
-            //ForwardPropertyEvents(nameof(CurrentColor), this, nameof(IsColorBright));
+            PositionX = x;
+            PositionY = y;
             ForwardPropertyEvents(nameof(track.Label), track, nameof(Label));
         }
     }
