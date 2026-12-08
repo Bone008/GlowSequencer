@@ -1,4 +1,4 @@
-﻿using ContinuousLinq;
+using ContinuousLinq;
 using GlowSequencer.Model;
 using System;
 using System.Collections.Generic;
@@ -12,42 +12,126 @@ namespace GlowSequencer.ViewModel
     {
         private readonly SequencerViewModel sequencer;
         private bool _isEnabled = true;
+        private ClubArrangement _selectedArrangement;
+        private ArrangementEvent _selectedEvent;
+        private ClubArrangement _displayedArrangement;
+        private string _newArrangementName = "Arrangement";
 
         public bool IsEnabled { get { return _isEnabled; } set { SetProperty(ref _isEnabled, value); } }
-
-        //public double StageWidth => 300;
-        //public double StageHeight => 200;
         public ReadOnlyContinuousCollection<VisualizedTrackViewModel> VisualizedTracks { get; private set; }
+        public ObservableCollection<ClubArrangement> Arrangements => sequencer.GetModel().ClubArrangements;
+        public ObservableCollection<ArrangementEvent> ArrangementEvents => sequencer.GetModel().ArrangementEvents;
+
+        public ClubArrangement SelectedArrangement
+        {
+            get { return _selectedArrangement; }
+            set
+            {
+                if (SetSelectedArrangement(value))
+                    ApplyArrangementForTime();
+            }
+        }
+
+        public ArrangementEvent SelectedEvent { get { return _selectedEvent; } set { SetProperty(ref _selectedEvent, value); } }
+        public string NewArrangementName { get { return _newArrangementName; } set { SetProperty(ref _newArrangementName, value); } }
+
+        public double StageWidth => 720;
+        public double StageHeight => Math.Max(220, ((VisualizedTracks.Count + 3) / 4) * 85 + 30);
 
         public VisualizationViewModel(SequencerViewModel sequencer)
         {
             this.sequencer = sequencer;
-            VisualizedTracks = sequencer.GetModel().Tracks.Select(t => new VisualizedTrackViewModel(t));
+            VisualizedTracks = sequencer.GetModel().Tracks.Select((t, i) =>
+                new VisualizedTrackViewModel(t, DefaultX(i), DefaultY(i)));
 
             ForwardPropertyEvents(nameof(sequencer.CursorPosition), sequencer, OnCursorPositionChanged, true);
             ForwardPropertyEvents(nameof(IsEnabled), this, OnIsEnabledChanged);
+            ForwardCollectionEvents(Arrangements, OnArrangementsChanged);
+
+            SelectedArrangement = Arrangements.FirstOrDefault();
+        }
+
+        private bool SetSelectedArrangement(ClubArrangement value)
+        {
+            if (_selectedArrangement == value)
+                return false;
+            _selectedArrangement = value;
+            Notify(nameof(SelectedArrangement));
+            return true;
+        }
+
+        private static double DefaultX(int index) => 20 + (index % 4) * 165;
+        private static double DefaultY(int index) => 20 + (index / 4) * 85;
+
+        private void OnArrangementsChanged()
+        {
+            if (_selectedArrangement != null && !Arrangements.Contains(_selectedArrangement))
+            {
+                SetSelectedArrangement(Arrangements.FirstOrDefault());
+                ApplyArrangementForTime();
+            }
+            Notify(nameof(Arrangements));
         }
 
         private void OnIsEnabledChanged()
         {
             if (IsEnabled)
-            {
-                OnCursorPositionChanged();
-            }
+                UpdateTrackColors();
             else
-            {
-                foreach(var vm in VisualizedTracks)
-                {
+                foreach (var vm in VisualizedTracks)
                     vm.CurrentColor = Colors.Black;
-                }
-            }
         }
 
         private void OnCursorPositionChanged()
         {
-            if (!IsEnabled)
+            ApplyArrangementForTime();
+            if (IsEnabled)
+                UpdateTrackColors();
+        }
+
+        private void ApplyArrangementForTime()
+        {
+            if (sequencer == null)
                 return;
 
+            ArrangementEvent activeEvent = ArrangementEvents
+                .Where(e => e.Time <= sequencer.CursorPosition)
+                .OrderBy(e => e.Time)
+                .LastOrDefault();
+
+            ClubArrangement arrangement = activeEvent == null
+                ? SelectedArrangement
+                : Arrangements.FirstOrDefault(a => a.Id == activeEvent.ArrangementId);
+
+            ApplyArrangement(arrangement);
+        }
+
+        private void ApplyArrangement(ClubArrangement arrangement)
+        {
+            _displayedArrangement = arrangement;
+            int index = 0;
+            foreach (var vm in VisualizedTracks)
+            {
+                ClubPlacement placement = arrangement?.Placements.FirstOrDefault(p => p.TrackId == vm.track.VisualizationId);
+                if (placement == null)
+                {
+                    vm.PositionX = DefaultX(index);
+                    vm.PositionY = DefaultY(index);
+                    vm.Rotation = 0;
+                }
+                else
+                {
+                    vm.PositionX = placement.X;
+                    vm.PositionY = placement.Y;
+                    vm.Rotation = placement.Rotation;
+                }
+                index++;
+            }
+            Notify(nameof(StageHeight));
+        }
+
+        private void UpdateTrackColors()
+        {
             float now = sequencer.CursorPosition;
             List<Block> blockCandidates = ((IEnumerable<Block>)sequencer.GetModel().Blocks)
                 .Where(b => b.IsTimeInOccupiedRange(now))
@@ -59,15 +143,97 @@ namespace GlowSequencer.ViewModel
                     .Where(b => b.Tracks.Contains(vm.track))
                     .LastOrDefault();
 
-                if (activeBlock == null)
-                    vm.CurrentColor = Colors.Black;
-                else
-                    vm.CurrentColor = activeBlock.GetColorAtTime(now, vm.track).ToViewColor();
+                vm.CurrentColor = activeBlock == null
+                    ? Colors.Black
+                    : activeBlock.GetColorAtTime(now, vm.track).ToViewColor();
             }
         }
 
+        private ClubPlacement GetOrCreatePlacement(VisualizedTrackViewModel vm)
+        {
+            if (_displayedArrangement == null)
+                return null;
 
+            ClubPlacement placement = _displayedArrangement.Placements
+                .FirstOrDefault(p => p.TrackId == vm.track.VisualizationId);
 
+            if (placement == null)
+            {
+                placement = new ClubPlacement(vm.track.VisualizationId, vm.PositionX, vm.PositionY, vm.Rotation);
+                _displayedArrangement.Placements.Add(placement);
+            }
+            return placement;
+        }
+
+        public void MoveTrack(VisualizedTrackViewModel vm, double x, double y)
+        {
+            vm.PositionX = Math.Max(0, x);
+            vm.PositionY = Math.Max(0, y);
+            ClubPlacement placement = GetOrCreatePlacement(vm);
+            if (placement != null)
+            {
+                placement.X = vm.PositionX;
+                placement.Y = vm.PositionY;
+            }
+        }
+
+        public void RotateTrack(VisualizedTrackViewModel vm, double delta)
+        {
+            vm.Rotation = (vm.Rotation + delta) % 360;
+            ClubPlacement placement = GetOrCreatePlacement(vm);
+            if (placement != null)
+                placement.Rotation = vm.Rotation;
+        }
+
+        public void CreateArrangement()
+        {
+            string name = string.IsNullOrWhiteSpace(NewArrangementName)
+                ? "Arrangement " + (Arrangements.Count + 1)
+                : NewArrangementName.Trim();
+
+            var arrangement = new ClubArrangement(name);
+            foreach (var vm in VisualizedTracks)
+                arrangement.Placements.Add(new ClubPlacement(vm.track.VisualizationId, vm.PositionX, vm.PositionY, vm.Rotation));
+
+            Arrangements.Add(arrangement);
+            NewArrangementName = "Arrangement";
+            SelectedArrangement = arrangement;
+        }
+
+        public void DeleteSelectedArrangement()
+        {
+            if (SelectedArrangement == null)
+                return;
+
+            Guid id = SelectedArrangement.Id;
+            for (int i = ArrangementEvents.Count - 1; i >= 0; i--)
+                if (ArrangementEvents[i].ArrangementId == id)
+                    ArrangementEvents.RemoveAt(i);
+
+            Arrangements.Remove(SelectedArrangement);
+            SelectedArrangement = Arrangements.FirstOrDefault();
+        }
+
+        public void AddEventAtCursor()
+        {
+            if (SelectedArrangement == null)
+                return;
+
+            var newEvent = new ArrangementEvent(sequencer.CursorPosition, SelectedArrangement.Id);
+            int index = ArrangementEvents.TakeWhile(e => e.Time <= newEvent.Time).Count();
+            ArrangementEvents.Insert(index, newEvent);
+            SelectedEvent = newEvent;
+            ApplyArrangementForTime();
+        }
+
+        public void DeleteSelectedEvent()
+        {
+            if (SelectedEvent == null)
+                return;
+            ArrangementEvents.Remove(SelectedEvent);
+            SelectedEvent = null;
+            ApplyArrangementForTime();
+        }
 
         [Obsolete("only for designer", true)]
         public VisualizationViewModel()
@@ -81,7 +247,7 @@ namespace GlowSequencer.ViewModel
                 new Track(tl, "Track 04"),
                 new Track(tl, "Track 05"),
                 new Track(tl, "Track 06"),
-            }.Select(t => new VisualizedTrackViewModel(t));
+            }.Select((t, i) => new VisualizedTrackViewModel(t, DefaultX(i), DefaultY(i)));
         }
     }
 }
