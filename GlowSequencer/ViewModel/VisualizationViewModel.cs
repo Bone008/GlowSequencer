@@ -71,6 +71,7 @@ namespace GlowSequencer.ViewModel
             EnsureBuiltInArrangements();
 
             ForwardPropertyEvents(nameof(sequencer.CursorPosition), sequencer, OnCursorPositionChanged, true);
+            ForwardPropertyEvents(nameof(sequencer.Playback.IsPlaying), sequencer.Playback, OnPlaybackStateChanged);
             ForwardPropertyEvents(nameof(IsEnabled), this, OnIsEnabledChanged);
             ForwardCollectionEvents(Arrangements, OnArrangementsChanged);
 
@@ -210,6 +211,12 @@ namespace GlowSequencer.ViewModel
             ApplyArrangementForTime();
             if (IsEnabled)
                 UpdateTrackColors();
+        }
+
+        private void OnPlaybackStateChanged()
+        {
+            if (sequencer.Playback.IsPlaying)
+                ApplyArrangementForTime();
         }
 
         private void ApplyArrangementForTime()
