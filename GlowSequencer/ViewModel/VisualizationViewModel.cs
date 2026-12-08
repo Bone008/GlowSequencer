@@ -77,7 +77,7 @@ namespace GlowSequencer.ViewModel
                 Arrangements.Add(ClubArrangement.CreateLegacy());
 
             if (!Arrangements.Any(a => !a.IsLegacy))
-                Arrangements.Insert(0, new ClubArrangement("Arrangement 1"));
+                Arrangements.Insert(0, CreateDefaultArrangement("Arrangement 1"));
         }
 
         private bool SetSelectedArrangement(ClubArrangement value)
@@ -95,6 +95,18 @@ namespace GlowSequencer.ViewModel
         private static double DefaultX(int index) => 20 + (index % 4) * 195;
         private static double DefaultY(int index) => 20 + (index / 4) * 85;
 
+        private ClubArrangement CreateDefaultArrangement(string name)
+        {
+            var arrangement = new ClubArrangement(name);
+            for (int i = 0; i < VisualizedTracks.Count; i++)
+            {
+                var track = VisualizedTracks[i].track;
+                arrangement.Placements.Add(new ClubPlacement(
+                    track.VisualizationId, DefaultX(i), DefaultY(i), 0));
+            }
+            return arrangement;
+        }
+
         private void InitializeTrackPositions()
         {
             for (int i = 0; i < VisualizedTracks.Count; i++)
@@ -111,8 +123,16 @@ namespace GlowSequencer.ViewModel
                 foreach (VisualizedTrackViewModel vm in e.NewItems)
                 {
                     int index = VisualizedTracks.IndexOf(vm);
-                    vm.PositionX = DefaultX(index);
-                    vm.PositionY = DefaultY(index);
+                    double x = DefaultX(index);
+                    double y = DefaultY(index);
+                    vm.PositionX = x;
+                    vm.PositionY = y;
+
+                    foreach (var arrangement in Arrangements.Where(a => !a.IsLegacy))
+                    {
+                        if (!arrangement.Placements.Any(p => p.TrackId == vm.track.VisualizationId))
+                            arrangement.Placements.Add(new ClubPlacement(vm.track.VisualizationId, x, y, 0));
+                    }
                 }
             }
 
@@ -278,7 +298,7 @@ namespace GlowSequencer.ViewModel
         public void CreateArrangement()
         {
             int number = Arrangements.Count(a => !a.IsLegacy) + 1;
-            var arrangement = new ClubArrangement("Arrangement " + number);
+            var arrangement = CreateDefaultArrangement("Arrangement " + number);
             Arrangements.Insert(Arrangements.Count(a => !a.IsLegacy), arrangement);
             SelectedArrangement = arrangement;
         }
