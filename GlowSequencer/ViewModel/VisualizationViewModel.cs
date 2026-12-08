@@ -242,10 +242,33 @@ namespace GlowSequencer.ViewModel
 
         public void RotateTrack(VisualizedTrackViewModel vm, double delta)
         {
-            double rotation = (vm.Rotation + delta) % 360;
-            if (rotation < 0)
-                rotation += 360;
+            SetTrackRotation(vm, vm.Rotation + delta);
+        }
 
+        public void RotateTrackToNextSnap(VisualizedTrackViewModel vm, int direction)
+        {
+            if (vm == null || direction == 0)
+                return;
+
+            double current = (vm.Rotation % 360 + 360) % 360;
+            double target;
+            const double step = 45;
+            const double epsilon = 0.000001;
+
+            if (direction > 0)
+                target = (Math.Floor((current + epsilon) / step) + 1) * step;
+            else
+                target = (Math.Ceiling((current - epsilon) / step) - 1) * step;
+
+            SetTrackRotation(vm, target);
+        }
+
+        private void SetTrackRotation(VisualizedTrackViewModel vm, double rotation)
+        {
+            if (vm == null)
+                return;
+
+            rotation = (rotation % 360 + 360) % 360;
             vm.Rotation = rotation;
             ClubPlacement placement = GetOrCreatePlacement(vm);
             if (placement != null)
