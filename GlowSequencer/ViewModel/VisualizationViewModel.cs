@@ -258,6 +258,10 @@ namespace GlowSequencer.ViewModel
                 return;
 
             var newEvent = new ArrangementEvent(sequencer.CursorPosition, SelectedArrangement.Id);
+            for (int i = ArrangementEvents.Count - 1; i >= 0; i--)
+                if (Math.Abs(ArrangementEvents[i].Time - newEvent.Time) < 0.001f)
+                    ArrangementEvents.RemoveAt(i);
+
             int index = ArrangementEvents.TakeWhile(e => e.Time <= newEvent.Time).Count();
             ArrangementEvents.Insert(index, newEvent);
             SelectedEvent = newEvent;
