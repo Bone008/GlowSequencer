@@ -42,7 +42,7 @@ namespace GlowSequencer.ViewModel
         public VisualizationViewModel(SequencerViewModel sequencer)
         {
             this.sequencer = sequencer;
-            VisualizedTracks = sequencer.GetModel().Tracks.Select(t => new VisualizedTrackViewModel(t));
+            VisualizedTracks = sequencer.GetModel().Tracks.Select(t => new VisualizedTrackViewModel(t, 0, 0));
             InitializeTrackPositions();
             VisualizedTracks.CollectionChanged += OnVisualizedTracksChanged;
 
@@ -276,7 +276,7 @@ namespace GlowSequencer.ViewModel
                 new Track(tl, "Track 04"),
                 new Track(tl, "Track 05"),
                 new Track(tl, "Track 06"),
-            }.Select(t => new VisualizedTrackViewModel(t));
+            }.Select(t => new VisualizedTrackViewModel(t, 0, 0));
             InitializeTrackPositions();
         }
     }
