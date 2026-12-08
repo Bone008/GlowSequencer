@@ -236,3 +236,18 @@ The implementation should reuse the application's existing architecture wherever
 - Track references in arrangements must use stable identifiers rather than the current collection index. Existing track index identifiers remain intact for the legacy sequence format.
 - When a project has no visualization extension, the application uses the legacy visualisation layout and behaves as before.
 
+## Initial implementation status
+
+The first implementation is now present on the feature branch.
+
+- The visualisation uses a freeform canvas instead of the fixed wrapping list.
+- Drag a club to move it. Use the mouse wheel while hovering over a club to rotate it in five degree increments.
+- Create, select, rename, and delete named arrangements.
+- Use **Schedule at cursor** to add an instantaneous arrangement change at the current playback cursor position.
+- Scheduled changes are stored in absolute music seconds and follow the existing sequencer cursor.
+- Arrangements, placements, and scheduled changes are stored in the optional `visualization` XML element inside the existing project timeline.
+- Existing track IDs used by the sequence format remain unchanged. A separate stable visualisation identifier is stored for arrangement references.
+- The old colour preview remains driven by the existing track blocks and playback cursor.
+
+This implementation has not yet been built or runtime tested in Visual Studio. The next validation step is to build the feature branch and test both an existing project and a newly saved project before treating the feature as complete.
+
