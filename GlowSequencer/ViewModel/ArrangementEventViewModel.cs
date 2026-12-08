@@ -1,5 +1,7 @@
 using GlowSequencer.Model;
 using System;
+using System.Collections.Specialized;
+using System.ComponentModel;
 using System.Linq;
 
 namespace GlowSequencer.ViewModel
@@ -30,9 +32,24 @@ namespace GlowSequencer.ViewModel
             ForwardPropertyEvents(nameof(model.Time), model, nameof(TimeSeconds), nameof(DisplayOffset));
             ForwardPropertyEvents(nameof(sequencer.TimePixelScale), sequencer, nameof(DisplayOffset));
             ForwardPropertyEvents(nameof(model.ArrangementId), model, nameof(ArrangementId), nameof(ArrangementName));
-            sequencer.GetModel().ClubArrangements.CollectionChanged += (s, e) => Notify(nameof(ArrangementName));
+            sequencer.GetModel().ClubArrangements.CollectionChanged += OnArrangementsChanged;
             foreach (var arrangement in sequencer.GetModel().ClubArrangements)
-                arrangement.PropertyChanged += (s, e) => { if (e.PropertyName == nameof(ClubArrangement.Name)) Notify(nameof(ArrangementName)); };
+                arrangement.PropertyChanged += OnArrangementPropertyChanged;
+        }
+
+        private void OnArrangementsChanged(object sender, NotifyCollectionChangedEventArgs e)
+        {
+            if (e.NewItems != null)
+                foreach (ClubArrangement arrangement in e.NewItems)
+                    arrangement.PropertyChanged += OnArrangementPropertyChanged;
+
+            Notify(nameof(ArrangementName));
+        }
+
+        private void OnArrangementPropertyChanged(object sender, PropertyChangedEventArgs e)
+        {
+            if (e.PropertyName == nameof(ClubArrangement.Name))
+                Notify(nameof(ArrangementName));
         }
 
         public ArrangementEvent GetModel() => model;
