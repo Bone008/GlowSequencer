@@ -21,7 +21,7 @@
                       ItemsSource="{Binding Arrangements}"
                       SelectedItem="{Binding SelectedArrangement}"
                       DisplayMemberPath="Name"
-                      ToolTip="Choose which arrangement to view or edit">
+                      ToolTip="Choose an arrangement. Right-click to rename it.">
                 <ComboBox.ContextMenu>
                     <ContextMenu>
                         <MenuItem Header="Rename arrangement..." Click="RenameArrangement_Click"/>
