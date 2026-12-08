@@ -538,9 +538,7 @@ namespace GlowSequencer.View
 
             contextMenu.Items.Clear();
 
-            bool isLegacyStartEvent =
-                Math.Abs(eventViewModel.TimeSeconds) < 0.001f &&
-                eventViewModel.ArrangementId == GlowSequencer.Model.ClubArrangement.LegacyArrangementId;
+            bool isFixedStartEvent = Math.Abs(eventViewModel.TimeSeconds) < 0.001f;
 
             var chooseArrangement = new MenuItem { Header = "Use arrangement" };
             foreach (var arrangement in sequencer.Visualization.Arrangements)
@@ -550,7 +548,7 @@ namespace GlowSequencer.View
                     Header = arrangement.Name,
                     IsCheckable = true,
                     IsChecked = arrangement.Id == eventViewModel.ArrangementId,
-                    IsEnabled = !isLegacyStartEvent || arrangement.IsLegacy
+                    IsEnabled = true
                 };
 
                 item.Click += (menuSender, args) =>
@@ -565,7 +563,7 @@ namespace GlowSequencer.View
             var remove = new MenuItem
             {
                 Header = "Remove arrangement change",
-                IsEnabled = !isLegacyStartEvent
+                IsEnabled = !isFixedStartEvent
             };
             remove.Click += (menuSender, args) =>
                 sequencer.Visualization.DeleteEvent(eventViewModel);
