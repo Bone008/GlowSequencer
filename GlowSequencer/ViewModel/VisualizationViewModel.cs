@@ -33,6 +33,8 @@ namespace GlowSequencer.ViewModel
             }
         }
         public bool IsFreeformMode => VisualizationMode == 1;
+        public bool CanRenameSelectedArrangement =>
+            SelectedArrangement != null && !SelectedArrangement.IsLegacy;
         public bool CanDeleteSelectedArrangement =>
             SelectedArrangement != null && !SelectedArrangement.IsLegacy &&
             Arrangements.Count(a => !a.IsLegacy) > 1;
@@ -92,6 +94,7 @@ namespace GlowSequencer.ViewModel
             _selectedArrangement = value;
             VisualizationMode = value != null && value.IsLegacy ? 0 : 1;
             Notify(nameof(SelectedArrangement));
+            Notify(nameof(CanRenameSelectedArrangement));
             Notify(nameof(CanDeleteSelectedArrangement));
             return true;
         }
