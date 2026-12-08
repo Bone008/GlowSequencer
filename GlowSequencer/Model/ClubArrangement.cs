@@ -43,7 +43,7 @@ namespace GlowSequencer.Model
         private ClubArrangement(Guid id, string name)
         {
             Id = id;
-            Name = name;
+            _name = name;
             Placements = new ObservableCollection<ClubPlacement>();
         }
 
