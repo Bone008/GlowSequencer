@@ -48,7 +48,11 @@ namespace GlowSequencer.Model
 
             var result = new ClubArrangement(id, (string)element.Attribute("name") ?? "Arrangement");
             foreach (var placement in element.Element("clubs")?.Elements("club") ?? Enumerable.Empty<XElement>())
-                result.Placements.Add(ClubPlacement.FromXML(placement));
+            {
+                var parsedPlacement = ClubPlacement.FromXML(placement);
+                if (parsedPlacement != null)
+                    result.Placements.Add(parsedPlacement);
+            }
             return result;
         }
     }
