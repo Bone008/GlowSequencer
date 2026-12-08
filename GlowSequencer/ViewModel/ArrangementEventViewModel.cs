@@ -1,5 +1,6 @@
 using GlowSequencer.Model;
 using System;
+using System.Linq;
 
 namespace GlowSequencer.ViewModel
 {
