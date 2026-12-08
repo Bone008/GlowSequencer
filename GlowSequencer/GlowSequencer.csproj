@@ -149,6 +149,7 @@
     <Compile Include="ViewModel\NoteViewModel.cs" />
     <Compile Include="ViewModel\TransferDirectlyViewModel.cs" />
     <Compile Include="ViewModel\VisualizationViewModel.cs" />
+    <Compile Include="ViewModel\ArrangementEventViewModel.cs" />
     <Compile Include="ViewModel\VisualizedTrackViewModel.cs" />
     <Compile Include="View\Elements\PipetteButton.xaml.cs">
       <DependentUpon>PipetteButton.xaml</DependentUpon>
