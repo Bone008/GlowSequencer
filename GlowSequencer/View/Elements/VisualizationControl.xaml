@@ -11,65 +11,78 @@
     <Grid>
         <Grid.RowDefinitions>
             <RowDefinition Height="Auto"/>
-            <RowDefinition Height="Auto"/>
             <RowDefinition Height="*"/>
         </Grid.RowDefinitions>
 
-        <StackPanel Grid.Row="0" Orientation="Horizontal" Margin="4">
-            <ComboBox Width="130" Margin="0,0,4,0"
-                      ItemsSource="{Binding Arrangements}"
-                      SelectedItem="{Binding SelectedArrangement}"
-                      DisplayMemberPath="Name"
-                      ToolTip="Choose the arrangement to edit"/>
-            <TextBox Width="105" Margin="0,0,4,0" Padding="3"
-                     Text="{Binding NewArrangementName, UpdateSourceTrigger=PropertyChanged}"
-                     ToolTip="Name for a new arrangement"/>
-            <Button Content="New" Padding="7,2" Margin="0,0,4,0" Click="NewArrangement_Click"/>
-            <Button Content="Delete" Padding="7,2" Margin="0,0,4,0" Click="DeleteArrangement_Click"/>
-            <TextBlock Text="Name:" Foreground="White" VerticalAlignment="Center" Margin="3,0"/>
-            <TextBox Width="100" Padding="3"
-                     Text="{Binding SelectedArrangement.Name, UpdateSourceTrigger=PropertyChanged}"
-                     ToolTip="Rename the selected arrangement"/>
-        </StackPanel>
+        <DockPanel Grid.Row="0" Margin="4">
+            <Label DockPanel.Dock="Left" Content="View" Foreground="White" Padding="2,0,6,0"
+                   VerticalContentAlignment="Center"/>
+            <ComboBox Width="115" SelectedIndex="{Binding VisualizationMode}">
+                <ComboBoxItem Content="Legacy"/>
+                <ComboBoxItem Content="Freeform"/>
+            </ComboBox>
 
-        <DockPanel Grid.Row="1" Margin="4,0,4,4">
-            <Button DockPanel.Dock="Left" Content="Schedule at cursor" Padding="7,2"
-                    Margin="0,0,6,0" Click="AddEvent_Click"
-                    ToolTip="Switch to the selected arrangement at the current music time"/>
-            <Button DockPanel.Dock="Right" Content="Remove event" Padding="7,2"
-                    Margin="6,0,0,0" Click="DeleteEvent_Click"/>
-            <ListBox ItemsSource="{Binding ArrangementEvents}"
-                     SelectedItem="{Binding SelectedEvent}"
-                     Height="48" Background="#222222" Foreground="White"
-                     BorderBrush="#555555"
-                     ScrollViewer.HorizontalScrollBarVisibility="Auto"
-                     ScrollViewer.VerticalScrollBarVisibility="Disabled">
-                <ListBox.ItemsPanel>
-                    <ItemsPanelTemplate>
-                        <StackPanel Orientation="Horizontal"/>
-                    </ItemsPanelTemplate>
-                </ListBox.ItemsPanel>
-                <ListBox.ItemTemplate>
-                    <DataTemplate>
-                        <Border BorderBrush="#555555" BorderThickness="1" Padding="4" Margin="1">
-                            <StackPanel Orientation="Horizontal">
-                                <TextBlock Text="{Binding Time, StringFormat={}{0:0.00}s}" VerticalAlignment="Center" Margin="0,0,5,0"/>
-                                <ComboBox Width="105"
-                                          ItemsSource="{Binding DataContext.Arrangements, RelativeSource={RelativeSource AncestorType={x:Type UserControl}}}"
-                                          SelectedValue="{Binding ArrangementId}"
-                                          SelectedValuePath="Id" DisplayMemberPath="Name"
-                                          IsHitTestVisible="False" Focusable="False"/>
-                            </StackPanel>
-                        </Border>
-                    </DataTemplate>
-                </ListBox.ItemTemplate>
-            </ListBox>
+            <StackPanel Orientation="Horizontal" Margin="10,0,0,0"
+                        Visibility="{Binding IsFreeformMode, Converter={StaticResource conv_BoolToVisibility}}">
+                <ComboBox Width="145" Margin="0,0,5,0"
+                          ItemsSource="{Binding Arrangements}"
+                          SelectedItem="{Binding SelectedArrangement}"
+                          DisplayMemberPath="Name"
+                          ToolTip="Select an arrangement"/>
+                <Button Content="+" Width="28" Padding="2" Click="NewArrangement_Click"
+                        ToolTip="Create an arrangement"/>
+                <Button Content="−" Width="28" Padding="2" Margin="4,0,0,0"
+                        Click="DeleteArrangement_Click" ToolTip="Delete the selected arrangement"/>
+            </StackPanel>
         </DockPanel>
 
-        <ScrollViewer Grid.Row="2" HorizontalScrollBarVisibility="Auto" VerticalScrollBarVisibility="Auto">
-            <Canvas x:Name="stageCanvas" Width="{Binding StageWidth}" Height="{Binding StageHeight}" Background="#181818">
+        <!-- Original visualisation, kept intact as the default view. -->
+        <ScrollViewer Grid.Row="1" Name="legacyScroller"
+                      HorizontalScrollBarVisibility="Auto" VerticalScrollBarVisibility="Hidden"
+                      Visibility="{Binding IsFreeformMode, Converter={StaticResource conv_BoolToVisibility}, ConverterParameter=inverted}">
+            <ItemsControl Height="{Binding ElementName=legacyScroller, Path=ViewportHeight}"
+                          Padding="10" ItemsSource="{Binding VisualizedTracks}">
+                <ItemsControl.ItemsPanel>
+                    <ItemsPanelTemplate>
+                        <WrapPanel Orientation="Vertical"/>
+                    </ItemsPanelTemplate>
+                </ItemsControl.ItemsPanel>
+                <ItemsControl.ItemTemplate>
+                    <DataTemplate DataType="{x:Type vm:VisualizedTrackViewModel}">
+                        <StackPanel Orientation="Horizontal" Margin="0,0,5,2">
+                            <Label Margin="0,0,5,0" Padding="0"
+                                   HorizontalContentAlignment="Right" VerticalContentAlignment="Center"
+                                   Width="55" FontSize="11" Foreground="White"
+                                   Content="{Binding Label}"/>
+                            <Path Margin="1" VerticalAlignment="Center"
+                                  Stroke="LightGray" StrokeThickness="3"
+                                  Data="M52.25,520.75c-9,0-16-4-16-14s8-15,8-15l-4.5-201c0,0-0.75-15.5-1.75-21.75S15,140.5,15,126.75
+                                      s1.75-31.5,3.5-39.5s14.25-58,15.125-60s-1.458-6.417,1.542-9.25s11.999-7.667,19.333-7.667S70.833,15.167,73.833,18
+                                      s0.667,7.25,1.542,9.25s13.375,52,15.125,60S94,113,94,126.75S72,262.75,71,269s-1.75,21.75-1.75,21.75l-4.5,201c0,0,8,5,8,15
+                                      s-7,14-16,14">
+                                <Path.Fill>
+                                    <SolidColorBrush Color="{Binding CurrentColor, Converter={StaticResource conv_MoreVibrantColor}}"/>
+                                </Path.Fill>
+                                <Path.LayoutTransform>
+                                    <TransformGroup>
+                                        <ScaleTransform ScaleX="0.2" ScaleY="0.2"/>
+                                        <RotateTransform Angle="-90"/>
+                                    </TransformGroup>
+                                </Path.LayoutTransform>
+                            </Path>
+                        </StackPanel>
+                    </DataTemplate>
+                </ItemsControl.ItemTemplate>
+            </ItemsControl>
+        </ScrollViewer>
+
+        <!-- The freeform canvas always occupies the full available visualiser area. -->
+        <Grid Grid.Row="1"
+              Visibility="{Binding IsFreeformMode, Converter={StaticResource conv_BoolToVisibility}}">
+            <Canvas x:Name="stageCanvas" Background="#181818" ClipToBounds="True">
                 <ItemsControl ItemsSource="{Binding VisualizedTracks}"
-                              Width="{Binding StageWidth}" Height="{Binding StageHeight}"
+                              Width="{Binding ActualWidth, ElementName=stageCanvas}"
+                              Height="{Binding ActualHeight, ElementName=stageCanvas}"
                               Background="Transparent">
                     <ItemsControl.ItemsPanel>
                         <ItemsPanelTemplate>
@@ -86,7 +99,8 @@
                         <DataTemplate DataType="{x:Type vm:VisualizedTrackViewModel}">
                             <Border Width="180" Height="36" Background="#303030"
                                     BorderBrush="#777777" BorderThickness="1" CornerRadius="3"
-                                    Padding="2" Cursor="SizeAll" ToolTip="Drag to move. Use the mouse wheel to rotate."
+                                    Padding="2" Cursor="SizeAll"
+                                    ToolTip="Drag to move. Use the mouse wheel to rotate in 90° steps."
                                     RenderTransformOrigin="0.5,0.5"
                                     MouseLeftButtonDown="Club_MouseLeftButtonDown"
                                     MouseMove="Club_MouseMove"
@@ -103,9 +117,9 @@
                                     <Path Margin="1" VerticalAlignment="Center"
                                           Stroke="LightGray" StrokeThickness="3"
                                           Data="M52.25,520.75c-9,0-16-4-16-14s8-15,8-15l-4.5-201c0,0-0.75-15.5-1.75-21.75S15,140.5,15,126.75
-		                              s1.75-31.5,3.5-39.5s14.25-58,15.125-60s-1.458-6.417,1.542-9.25s11.999-7.667,19.333-7.667S70.833,15.167,73.833,18
-		                              s0.667,7.25,1.542,9.25s13.375,52,15.125,60S94,113,94,126.75S72,262.75,71,269s-1.75,21.75-1.75,21.75l-4.5,201c0,0,8,5,8,15
-		                              s-7,14-16,14">
+                                              s1.75-31.5,3.5-39.5s14.25-58,15.125-60s-1.458-6.417,1.542-9.25s11.999-7.667,19.333-7.667S70.833,15.167,73.833,18
+                                              s0.667,7.25,1.542,9.25s13.375,52,15.125,60S94,113,94,126.75S72,262.75,71,269s-1.75,21.75-1.75,21.75l-4.5,201c0,0,8,5,8,15
+                                              s-7,14-16,14">
                                         <Path.Fill>
                                             <SolidColorBrush Color="{Binding CurrentColor, Converter={StaticResource conv_MoreVibrantColor}}"/>
                                         </Path.Fill>
@@ -122,9 +136,9 @@
                     </ItemsControl.ItemTemplate>
                 </ItemsControl>
             </Canvas>
-        </ScrollViewer>
+        </Grid>
 
-        <Rectangle Grid.RowSpan="3"
+        <Rectangle Grid.RowSpan="2"
                    Visibility="{Binding IsEnabled, Converter={StaticResource conv_BoolToVisibility}, ConverterParameter=inverted}"
                    Fill="#CC000000"/>
     </Grid>
