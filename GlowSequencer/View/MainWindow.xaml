@@ -264,7 +264,7 @@
                 <local:WaveformControl.ContextMenu>
                     <ContextMenu>
                         <MenuItem Header="Add marker" Command="local:SequencerCommands.AddNote" />
-                        <MenuItem Header="Set arrangement change here" Click="AddArrangementEvent_Click"
+                        <MenuItem Header="Set selected arrangement here" Click="AddArrangementEvent_Click"
                                   IsEnabled="{Binding PlacementTarget.DataContext.Visualization.IsFreeformMode, RelativeSource={RelativeSource AncestorType=ContextMenu}}"/>
                         <Separator/>
                         <MenuItem Header="_Load music file ..." Command="local:SequencerCommands.MusicLoadFile" />
