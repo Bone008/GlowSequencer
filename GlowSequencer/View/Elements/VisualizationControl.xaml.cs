@@ -79,7 +79,9 @@ namespace GlowSequencer.View
             if (track == null)
                 return;
 
-            ViewModel?.RotateTrack(track, e.Delta > 0 ? 5 : -5);
+            double notches = e.Delta / 120.0;
+            double degreesPerNotch = Keyboard.Modifiers.HasFlag(ModifierKeys.Shift) ? 1.0 : 45.0;
+            ViewModel?.RotateTrack(track, notches * degreesPerNotch);
             e.Handled = true;
         }
     }
