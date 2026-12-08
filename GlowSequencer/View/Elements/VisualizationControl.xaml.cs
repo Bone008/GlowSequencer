@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Generic;
 using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Input;
@@ -13,6 +14,8 @@ namespace GlowSequencer.View
     {
         private VisualizedTrackViewModel draggedTrack;
         private Point dragOffset;
+        private readonly Dictionary<VisualizedTrackViewModel, int> pendingWheelDelta =
+            new Dictionary<VisualizedTrackViewModel, int>();
 
         private VisualizationViewModel ViewModel => DataContext as VisualizationViewModel;
 
@@ -42,6 +45,9 @@ namespace GlowSequencer.View
                 Owner = Window.GetWindow(this),
                 PromptText = arrangement.Name
             };
+
+            if (arrangement.IsLegacy)
+                return;
 
             if (dialog.ShowDialog() == true && !string.IsNullOrWhiteSpace(dialog.PromptText))
                 arrangement.Name = dialog.PromptText.Trim();
@@ -95,9 +101,33 @@ namespace GlowSequencer.View
             if (track == null)
                 return;
 
-            double notches = e.Delta / 120.0;
-            double degreesPerNotch = Keyboard.Modifiers.HasFlag(ModifierKeys.Shift) ? 1.0 : 45.0;
-            ViewModel?.RotateTrack(track, notches * degreesPerNotch);
+            if (Keyboard.Modifiers.HasFlag(ModifierKeys.Shift))
+            {
+                // Shift disables snapping. Small wheel deltas produce small angle changes.
+                ViewModel?.RotateTrack(track, e.Delta / 120.0);
+            }
+            else
+            {
+                // Some mice and touchpads send many small wheel deltas. Accumulate
+                // them so rotation only changes after a complete wheel notch.
+                int accumulated;
+                pendingWheelDelta.TryGetValue(track, out accumulated);
+                accumulated += e.Delta;
+
+                while (accumulated >= 120)
+                {
+                    ViewModel?.RotateTrack(track, 45);
+                    accumulated -= 120;
+                }
+                while (accumulated <= -120)
+                {
+                    ViewModel?.RotateTrack(track, -45);
+                    accumulated += 120;
+                }
+
+                pendingWheelDelta[track] = accumulated;
+            }
+
             e.Handled = true;
         }
     }
