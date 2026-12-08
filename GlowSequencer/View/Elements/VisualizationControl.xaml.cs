@@ -40,14 +40,14 @@ namespace GlowSequencer.View
             if (arrangement == null)
                 return;
 
+            if (arrangement.IsLegacy)
+                return;
+
             var dialog = new PromptWindow("Rename arrangement")
             {
                 Owner = Window.GetWindow(this),
                 PromptText = arrangement.Name
             };
-
-            if (arrangement.IsLegacy)
-                return;
 
             if (dialog.ShowDialog() == true && !string.IsNullOrWhiteSpace(dialog.PromptText))
                 arrangement.Name = dialog.PromptText.Trim();
