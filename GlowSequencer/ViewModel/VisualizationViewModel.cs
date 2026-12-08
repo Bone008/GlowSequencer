@@ -372,6 +372,14 @@ namespace GlowSequencer.ViewModel
             if (SelectedArrangement == null)
                 return;
 
+            // Time zero is reserved for the automatic Legacy start event.
+            if (sequencer.CursorPosition < 0.001f)
+            {
+                SelectedEvent = ArrangementEvents.FirstOrDefault(e => Math.Abs(e.Time) < 0.001f);
+                ApplyArrangementForTime();
+                return;
+            }
+
             var newEvent = new ArrangementEvent(sequencer.CursorPosition, SelectedArrangement.Id);
             for (int i = ArrangementEvents.Count - 1; i >= 0; i--)
                 if (Math.Abs(ArrangementEvents[i].Time - newEvent.Time) < 0.001f)
@@ -385,7 +393,7 @@ namespace GlowSequencer.ViewModel
 
         public void DeleteSelectedEvent()
         {
-            if (SelectedEvent == null)
+            if (SelectedEvent == null || IsLegacyStartEvent(SelectedEvent))
                 return;
             ArrangementEvents.Remove(SelectedEvent);
             SelectedEvent = null;
@@ -394,7 +402,7 @@ namespace GlowSequencer.ViewModel
 
         public void DeleteEvent(ArrangementEventViewModel eventViewModel)
         {
-            if (eventViewModel == null)
+            if (eventViewModel == null || IsLegacyStartEvent(eventViewModel.GetModel()))
                 return;
             ArrangementEvents.Remove(eventViewModel.GetModel());
             ApplyArrangementForTime();
@@ -408,11 +416,19 @@ namespace GlowSequencer.ViewModel
 
         public void SetEventArrangement(ArrangementEventViewModel eventViewModel, ClubArrangement arrangement)
         {
-            if (eventViewModel == null || arrangement == null)
+            if (eventViewModel == null || arrangement == null ||
+                IsLegacyStartEvent(eventViewModel.GetModel()))
                 return;
 
             eventViewModel.SetArrangement(arrangement.Id);
             ApplyArrangementForTime();
+        }
+
+        private static bool IsLegacyStartEvent(ArrangementEvent arrangementEvent)
+        {
+            return arrangementEvent != null &&
+                Math.Abs(arrangementEvent.Time) < 0.001f &&
+                arrangementEvent.ArrangementId == ClubArrangement.LegacyArrangementId;
         }
 
         [Obsolete("only for designer", true)]
