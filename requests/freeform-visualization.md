@@ -1,0 +1,186 @@
+# Freeform club arrangement editor
+
+## Status
+
+Planning specification. No implementation has been made yet.
+
+This request describes a project specific visual editor for arranging the clubs represented by GlowSequencer tracks. It is intended first as a practical testing and preview tool, with the possibility of synchronising arrangement changes to music playback.
+
+## Goals
+
+1. Replace the current automatically arranged club list with a freeform visual stage.
+2. Allow each club to be positioned and rotated independently.
+3. Preserve the identity of every club. A saved position and rotation must remain associated with the same track or club, not merely with whichever item happens to occupy an index in a list.
+4. Save arrangement data as part of the existing GlowSequencer project file.
+5. Support multiple named arrangements within one project and allow the user to switch between them manually.
+6. Allow arrangements to be assigned to points on a timeline so that the displayed layout changes during playback.
+7. Keep the existing sequence, colour calculation, music playback, and LED export behaviour intact.
+
+## Explicit non goals
+
+- No sharing of arrangements between projects.
+- No separate arrangement files, import, or export workflow.
+- No grid, snapping, or alignment system is required for the initial editor.
+- The arrangement editor must not change the underlying LED sequence or the actual track data.
+- The feature must not change the output generated for LED devices. It is a visualisation and choreography preview feature.
+
+## User experience
+
+### Freeform editor
+
+The visualisation area should behave as an open two dimensional stage rather than a list.
+
+- Every visualised club can be moved freely with the mouse.
+- Every club can be rotated independently.
+- Clubs retain their existing live colour display.
+- Track labels or another clear identifier should make it possible to distinguish clubs when arranging them.
+- The stage should remain usable when the visualisation window is resized.
+- The editor should provide a way to reset an arrangement to a sensible initial layout.
+- The editor should remain usable in the main window and in the existing popped out visualisation window, if the current architecture permits it.
+
+No grid or snapping is required. This is intended for testing precise visual patterns, so free positioning is preferred.
+
+### Arrangements
+
+A project can contain multiple named arrangements, for example "Star", "Circle", and "Diamond".
+
+- The user can create an arrangement from the current layout.
+- The user can select and load an arrangement.
+- The user can rename or delete arrangements.
+- Switching arrangements updates the positions and rotations of the corresponding clubs.
+- A project should have a well defined initial or default arrangement.
+- The user should be able to edit an arrangement without unintentionally modifying another arrangement that is also used elsewhere in the timeline. The exact editing and reuse behaviour needs to be designed.
+
+### Persistence
+
+All arrangement data belongs to the project.
+
+- Save arrangement names, club identities, positions, and rotations in the existing .gls project file.
+- Loading a project restores its arrangements and the selected or initial arrangement.
+- Saving a project persists changes to arrangements and timeline events.
+- Existing projects created before this feature must continue to load. If they contain no arrangement data, the application should create a sensible default arrangement.
+- Saving and loading must not alter existing sequence blocks, tracks, notes, music references, or export data.
+- No separate configuration files are required.
+
+The project file is currently a compressed XML document with a sequence root element and a timeline element. FileSerializer.SaveToFile and FileSerializer.LoadFromFile handle the file boundary. Timeline.ToXML and Timeline.FromXML are the current model serialization points. The implementation should extend this existing format in a backward compatible way rather than inventing a parallel persistence mechanism.
+
+### Time linked arrangement changes
+
+A project can contain arrangement change events associated with positions on a timeline.
+
+Example:
+
+| Music position | Arrangement |
+| --- | --- |
+| 00:00 | Star |
+| 00:30 | Circle |
+| 01:00 | Diamond |
+| 01:30 | Star |
+
+During playback, the visualisation should show the arrangement assigned to the current playback position.
+
+Expected behaviour:
+
+- The user can add an event at a chosen time and select the arrangement to activate there.
+- The user can move, edit, and delete events.
+- The active arrangement is determined by the latest applicable event at or before the current playback position.
+- Seeking to another time updates the visualisation to the arrangement appropriate for that time.
+- Stopping and restarting playback, and moving the playback cursor manually, should not leave the wrong arrangement displayed.
+- The timeline data is saved in the project file.
+- The arrangement timeline is visualisation only and does not modify the LED sequence.
+
+The exact time basis is not yet decided. The user has not yet specified whether events should be based on absolute music time in seconds, musical bars and beats, or sequence time. Music time in seconds is a reasonable initial option because the current playback view model already exposes the playback cursor in seconds, but this must be confirmed before implementation.
+
+The transition behaviour is also open. The initial implementation can switch instantly at each event. Animated movement or interpolation between arrangements could be considered later, but should not be assumed.
+
+## Current codebase findings
+
+These findings are based on inspection of the current repository source and should be rechecked against the checked out branch before implementation.
+
+### Existing visualisation
+
+- View/Elements/VisualizationControl.xaml currently displays VisualizedTracks in an ItemsControl.
+- Its items panel is a vertical WrapPanel, which creates the current list like arrangement.
+- Each item contains a track label and a WPF Path representing a club.
+- The club fill is bound to VisualizedTrackViewModel.CurrentColor through the existing vibrant colour converter.
+- View/Elements/VisualizationControl.xaml.cs currently contains only the control constructor and InitializeComponent.
+- ViewModel/VisualizationViewModel.cs creates one VisualizedTrackViewModel for each model track and updates each current colour when the sequencer cursor position changes.
+- ViewModel/VisualizedTrackViewModel.cs currently exposes the track label and current colour. It does not currently store a position or rotation.
+- View/PoppedOutVisualizationWindow.xaml hosts the same visualisation control, so reusing the control should keep the main and popped out visualisations consistent.
+
+### Existing project persistence
+
+- FileSerializer reads and writes .gls project files.
+- Project files are compressed XML, with a fallback for older uncompressed XML.
+- The XML document contains a sequence root and serialises the model timeline below it.
+- Model/Timeline.cs owns the timeline model and currently serialises tracks, blocks, notes, music segments, and transfer settings through ToXML and FromXML.
+- Arrangement data should be added to this model serialization path so it is naturally saved and loaded with the project.
+
+### Existing playback timing
+
+- ViewModel/PlaybackViewModel.cs updates the sequencer cursor from audio playback approximately every 10 milliseconds.
+- The sequencer cursor position is represented in seconds.
+- VisualizationViewModel already observes cursor position changes to update club colours.
+- This provides a likely integration point for choosing the active arrangement, subject to further inspection of the sequencer and document lifecycle.
+
+## Suggested implementation phases
+
+### Phase 1: Freeform layout
+
+- Replace the list layout with a WPF Canvas or an equivalent freeform surface.
+- Give each visualised track a position and rotation.
+- Implement mouse dragging and rotation interaction.
+- Preserve current live colour updates and labels.
+- Test the main and popped out visualisation windows.
+
+### Phase 2: Project persistence
+
+- Decide where arrangement data belongs in the model.
+- Extend Timeline.ToXML and Timeline.FromXML with an optional arrangement element.
+- Ensure old .gls files without this element still load.
+- Ensure each club is matched by a stable identity, not only by its current collection index or display label.
+- Verify that saving and reopening a project restores the exact layout.
+
+### Phase 3: Multiple named arrangements
+
+- Add create, select, rename, delete, and reset operations.
+- Define how editing a named arrangement affects timeline events that reference it.
+- Save all arrangements as part of the project.
+
+### Phase 4: Arrangement timeline
+
+- Add arrangement change events with a time and an arrangement reference.
+- Add a user interface for creating and editing events.
+- Resolve whether the event time is absolute music time, bars and beats, or sequence time.
+- Initially use instant changes unless a later requirement specifies transitions.
+
+### Phase 5: Playback integration and validation
+
+- Select the active arrangement from the current cursor position.
+- Handle playback, seeking, stopping, restarting, and manual cursor movement.
+- Test projects with no arrangement data, one arrangement, multiple arrangements, and multiple timeline events.
+- Confirm that sequence editing, audio playback, colour updates, and LED export remain unchanged.
+
+## Open design questions
+
+These decisions should be settled before the relevant implementation phase.
+
+1. Time basis: Should arrangement changes use absolute music time in seconds, bars and beats, or sequence time?
+2. Transitions: Should arrangements switch instantly, or should clubs animate from one layout to the next?
+3. Rotation interaction: Should rotation use a dedicated handle, a keyboard modifier while dragging, or a numeric angle control?
+4. Arrangement editing: If an arrangement is referenced by multiple timeline events, should editing it update every occurrence, or should the user be asked to create a separate copy?
+5. Club identity: Confirm the best stable identifier for tracks in the existing model and serialization format.
+6. Initial layout: Define the default positions for projects that do not yet contain saved arrangement data.
+
+## Acceptance criteria
+
+- The user can freely move every club independently.
+- The user can rotate every club independently.
+- Live club colours continue to update correctly.
+- Clubs retain their identity when arrangements are saved, loaded, or switched.
+- Multiple named arrangements can be stored in one project.
+- All arrangement data is saved in and restored from the existing .gls project file.
+- Older projects without arrangement data continue to open.
+- Timeline events switch the displayed arrangement at the configured playback positions.
+- Seeking to any playback position selects the correct arrangement.
+- Existing sequence editing and LED export behaviour remain unchanged.
