@@ -33,7 +33,7 @@
                     ToolTip="Delete the selected arrangement"/>
         </DockPanel>
 
-        <!-- Original visualisation, kept intact as the default view. -->
+        <!-- Original visualisation, shown when the Legacy arrangement is selected. -->
         <ScrollViewer Grid.Row="1" Name="legacyScroller"
                       HorizontalScrollBarVisibility="Auto" VerticalScrollBarVisibility="Hidden"
                       Visibility="{Binding IsFreeformMode, Converter={StaticResource conv_BoolToVisibility}, ConverterParameter=inverted}">
