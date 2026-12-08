@@ -28,7 +28,13 @@
                           ItemsSource="{Binding Arrangements}"
                           SelectedItem="{Binding SelectedArrangement}"
                           DisplayMemberPath="Name"
-                          ToolTip="Select an arrangement"/>
+                          ToolTip="Select an arrangement">
+                    <ComboBox.ContextMenu>
+                        <ContextMenu>
+                            <MenuItem Header="Rename arrangement..." Click="RenameArrangement_Click"/>
+                        </ContextMenu>
+                    </ComboBox.ContextMenu>
+                </ComboBox>
                 <Button Content="+" Width="28" Padding="2" Click="NewArrangement_Click"
                         ToolTip="Create an arrangement"/>
                 <Button Content="−" Width="28" Padding="2" Margin="4,0,0,0"
