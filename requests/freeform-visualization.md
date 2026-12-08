@@ -24,6 +24,45 @@ This request describes a project specific visual editor for arranging the clubs 
 - The arrangement editor must not change the underlying LED sequence or the actual track data.
 - The feature must not change the output generated for LED devices. It is a visualisation and choreography preview feature.
 
+
+
+## Compatibility and preservation requirements
+
+These requirements are mandatory and apply to every implementation phase.
+
+### Existing functionality must continue to work
+
+- All existing GlowSequencer features must remain usable as they are today.
+- The new visual arrangement editor is an additional capability, not a replacement for existing sequence editing, track management, colour behaviour, playback, music handling, or LED output.
+- Existing workflows must not require users to create or configure arrangements.
+- Users who do not use the new feature should be able to use GlowSequencer exactly as before.
+- The new visualisation must continue to reflect the existing track and colour state correctly.
+- Arrangement editing must not silently modify sequence data, track definitions, timing, or LED output.
+
+### Backward compatibility with existing project files
+
+- The updated application must load project files created by older GlowSequencer versions, including files that contain no arrangement or arrangement timeline data.
+- Missing new data must be handled safely by creating a sensible default visual arrangement and no scheduled arrangement changes.
+- Opening and saving an older project must preserve all existing sequence, track, block, note, music, and transfer settings data.
+- Loading legacy files must not require a manual conversion step.
+- The implementation must include tests or a documented verification procedure using representative project files created before this feature.
+
+### Compatibility with older application versions
+
+- Investigate whether project files saved by the updated application can still be opened by older GlowSequencer versions.
+- Do not assume that older versions ignore unknown XML elements. Verify the actual deserialization behaviour.
+- Preserve compatibility with older application versions where the existing file format makes this possible.
+- If adding arrangement data makes a project unreadable by older versions, document that limitation clearly. Prefer a design that avoids breaking older project files when practical, without sacrificing reliable storage of the new feature.
+- Never silently discard arrangement data or other project content during loading or saving.
+
+### Regression protection
+
+- Build and run the existing application before feature work to establish a baseline.
+- After each implementation phase, verify the existing functionality relevant to the changed code.
+- Test both a legacy project without arrangement data and a new project with saved arrangements.
+- Confirm that LED output and sequence timing are unchanged by editing, saving, loading, or scheduling visual arrangements.
+- Any changes to existing behaviour must be separately justified and explicitly approved rather than introduced as an incidental consequence of this feature.
+
 ## User experience
 
 ### Freeform editor
