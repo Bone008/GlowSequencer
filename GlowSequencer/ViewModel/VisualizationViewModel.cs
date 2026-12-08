@@ -128,6 +128,9 @@ namespace GlowSequencer.ViewModel
                 ? SelectedArrangement
                 : Arrangements.FirstOrDefault(a => a.Id == activeEvent.ArrangementId);
 
+            if (SetSelectedArrangement(arrangement))
+                Notify(nameof(SelectedArrangement));
+
             ApplyArrangement(arrangement);
         }
 
