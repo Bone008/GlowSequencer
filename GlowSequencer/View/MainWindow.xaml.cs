@@ -513,6 +513,31 @@ namespace GlowSequencer.View
             return MathUtil.Clamp(MathUtil.FloorToInt(offset / globalParams.TrackDisplayHeight), 0, sequencer.Tracks.Count - 1);
         }
 
+        private void AddArrangementEvent_Click(object sender, RoutedEventArgs e)
+        {
+            if (sequencer.Visualization.IsFreeformMode)
+                sequencer.Visualization.AddEventAtCursor();
+        }
+
+        private void ArrangementEvent_MouseDown(object sender, MouseButtonEventArgs e)
+        {
+            var eventViewModel = (sender as FrameworkElement)?.DataContext as ArrangementEventViewModel;
+            if (eventViewModel == null)
+                return;
+
+            sequencer.Visualization.NavigateToEvent(eventViewModel);
+            e.Handled = true;
+        }
+
+        private void ArrangementEvent_Delete_Click(object sender, RoutedEventArgs e)
+        {
+            var menuItem = sender as MenuItem;
+            var contextMenu = menuItem?.Parent as ContextMenu;
+            var eventViewModel = contextMenu?.PlacementTarget?.DataContext as ArrangementEventViewModel;
+            if (eventViewModel != null)
+                sequencer.Visualization.DeleteEvent(eventViewModel);
+        }
+
         private void waveform_MouseDoubleClick(object sender, MouseButtonEventArgs e)
         {
             CommandBinding_ExecuteMusicLoadFile(sender, null);
