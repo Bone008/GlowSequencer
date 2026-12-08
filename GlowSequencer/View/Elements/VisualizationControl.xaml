@@ -100,7 +100,7 @@
                             <Border Width="180" Height="36" Background="#303030"
                                     BorderBrush="#777777" BorderThickness="1" CornerRadius="3"
                                     Padding="2" Cursor="SizeAll"
-                                    ToolTip="Drag to move. Use the mouse wheel to rotate in 90° steps."
+                                    ToolTip="Drag to move. Scroll to rotate in 45° steps. Hold Shift while scrolling for 1° steps."
                                     RenderTransformOrigin="0.5,0.5"
                                     MouseLeftButtonDown="Club_MouseLeftButtonDown"
                                     MouseMove="Club_MouseMove"
