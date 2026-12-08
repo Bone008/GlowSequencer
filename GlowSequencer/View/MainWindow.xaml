@@ -297,7 +297,7 @@
                     </ItemsControl.ItemContainerStyle>
                     <ItemsControl.ItemTemplate>
                         <DataTemplate DataType="{x:Type vm:ArrangementEventViewModel}">
-                            <Canvas Width="16" Height="45" ClipToBounds="False" ToolTip="{Binding ArrangementName}">
+                            <Canvas Width="16" Height="45" Background="Transparent" ClipToBounds="False" ToolTip="{Binding ArrangementName}">
                                 <Canvas.ContextMenu>
                                     <ContextMenu Opened="ArrangementEvent_ContextMenu_Opened"/>
                                 </Canvas.ContextMenu>
