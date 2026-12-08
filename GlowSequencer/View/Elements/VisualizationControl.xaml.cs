@@ -116,12 +116,12 @@ namespace GlowSequencer.View
 
                 while (accumulated >= 120)
                 {
-                    ViewModel?.RotateTrack(track, 45);
+                    ViewModel?.RotateTrackToNextSnap(track, 1);
                     accumulated -= 120;
                 }
                 while (accumulated <= -120)
                 {
-                    ViewModel?.RotateTrack(track, -45);
+                    ViewModel?.RotateTrackToNextSnap(track, -1);
                     accumulated += 120;
                 }
 
