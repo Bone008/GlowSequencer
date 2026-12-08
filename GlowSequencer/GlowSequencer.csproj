@@ -131,6 +131,7 @@
     <Compile Include="Audio\LoudnessHelper.cs" />
     <Compile Include="Audio\Waveform.cs" />
     <Compile Include="Audio\WaveformGenerator.cs" />
+    <Compile Include="Model\ClubArrangement.cs" />
     <Compile Include="Model\Note.cs" />
     <Compile Include="Model\TransferSettings.cs" />
     <Compile Include="TransferDirectlyController.cs" />
