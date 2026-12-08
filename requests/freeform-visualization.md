@@ -223,3 +223,16 @@ These decisions should be settled before the relevant implementation phase.
 - Timeline events switch the displayed arrangement at the configured playback positions.
 - Seeking to any playback position selects the correct arrangement.
 - Existing sequence editing and LED export behaviour remain unchanged.
+
+## Integration decisions
+
+The implementation should reuse the application's existing architecture wherever possible.
+
+- Timeline arrangement events use absolute music time in seconds. The existing playback cursor is already expressed in seconds, so no tempo or beat conversion is required.
+- Arrangement changes are instantaneous in the initial implementation. Animated transitions are outside the first implementation scope.
+- Arrangement definitions and their scheduled events are stored as an optional visualization extension inside the existing timeline XML.
+- The existing timeline playback cursor drives the active arrangement. No separate playback clock or timer is introduced.
+- Visual arrangement state must not participate in sequence generation, track block processing, or LED export.
+- Track references in arrangements must use stable identifiers rather than the current collection index. Existing track index identifiers remain intact for the legacy sequence format.
+- When a project has no visualization extension, the application uses the legacy visualisation layout and behaves as before.
+
