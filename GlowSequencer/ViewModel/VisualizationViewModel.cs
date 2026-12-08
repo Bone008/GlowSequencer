@@ -19,8 +19,8 @@ namespace GlowSequencer.ViewModel
 
         public bool IsEnabled { get { return _isEnabled; } set { SetProperty(ref _isEnabled, value); } }
         public ReadOnlyContinuousCollection<VisualizedTrackViewModel> VisualizedTracks { get; private set; }
-        public ObservableCollection<ClubArrangement> Arrangements => sequencer.GetModel().ClubArrangements;
-        public ObservableCollection<ArrangementEvent> ArrangementEvents => sequencer.GetModel().ArrangementEvents;
+        public ObservableCollection<ClubArrangement> Arrangements => sequencer == null ? new ObservableCollection<ClubArrangement>() : sequencer.GetModel().ClubArrangements;
+        public ObservableCollection<ArrangementEvent> ArrangementEvents => sequencer == null ? new ObservableCollection<ArrangementEvent>() : sequencer.GetModel().ArrangementEvents;
 
         public ClubArrangement SelectedArrangement
         {
@@ -108,6 +108,9 @@ namespace GlowSequencer.ViewModel
 
         private void ApplyArrangement(ClubArrangement arrangement)
         {
+            if (_displayedArrangement == arrangement)
+                return;
+
             _displayedArrangement = arrangement;
             int index = 0;
             foreach (var vm in VisualizedTracks)
