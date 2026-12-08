@@ -264,3 +264,14 @@ Club rotation uses the mouse wheel. Normal scrolling changes the angle in 45 deg
 The freeform canvas fills the available visualisation area and resizes with its window.
 
 Arrangement changes are created from the waveform context menu at the current playback cursor. They appear as markers on the waveform. Clicking a marker navigates to its time, and its context menu allows it to be removed. Only one arrangement change is retained at a given timestamp.
+
+
+## Arrangement workflow update
+
+The arrangement selector is the single mode switch. It always contains a built-in **Legacy** entry alongside named freeform arrangements. Selecting Legacy shows the original visualiser. Selecting any named arrangement shows the freeform editor. Legacy cannot be renamed or deleted.
+
+A project starts with **Arrangement 1** and Legacy. Arrangement 1 is the initial editable snapshot. Creating another arrangement starts from the standard initial club layout with zero rotation, rather than copying the currently displayed arrangement. Existing arrangements remain unchanged. Each arrangement stores its own positions and rotations.
+
+Timeline markers are centred on their exact event time. The marker label displays the arrangement that will become active. Its context menu lets the user assign any existing arrangement, including Legacy, or remove the event. Adding an event at the playback cursor initially assigns the currently selected arrangement.
+
+Normal mouse wheel rotation advances to the next absolute 45 degree angle. Shift plus wheel rotates freely in fine increments. Normal snapping is therefore reliable even with high resolution mouse wheels and touchpads.
