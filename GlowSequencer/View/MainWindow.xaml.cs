@@ -515,8 +515,7 @@ namespace GlowSequencer.View
 
         private void AddArrangementEvent_Click(object sender, RoutedEventArgs e)
         {
-            if (sequencer.Visualization.IsFreeformMode)
-                sequencer.Visualization.AddEventAtCursor();
+            sequencer.Visualization.AddEventAtCursor();
         }
 
         private void ArrangementEvent_MouseDown(object sender, MouseButtonEventArgs e)
@@ -527,6 +526,41 @@ namespace GlowSequencer.View
 
             sequencer.Visualization.NavigateToEvent(eventViewModel);
             e.Handled = true;
+        }
+
+        private void ArrangementEvent_ContextMenu_Opened(object sender, RoutedEventArgs e)
+        {
+            var contextMenu = sender as ContextMenu;
+            var target = contextMenu?.PlacementTarget as FrameworkElement;
+            var eventViewModel = target?.DataContext as ArrangementEventViewModel;
+            if (contextMenu == null || eventViewModel == null)
+                return;
+
+            contextMenu.Items.Clear();
+
+            var chooseArrangement = new MenuItem { Header = "Use arrangement" };
+            foreach (var arrangement in sequencer.Visualization.Arrangements)
+            {
+                var item = new MenuItem
+                {
+                    Header = arrangement.Name,
+                    IsCheckable = true,
+                    IsChecked = arrangement.Id == eventViewModel.ArrangementId
+                };
+
+                item.Click += (menuSender, args) =>
+                    sequencer.Visualization.SetEventArrangement(eventViewModel, arrangement);
+
+                chooseArrangement.Items.Add(item);
+            }
+
+            contextMenu.Items.Add(chooseArrangement);
+            contextMenu.Items.Add(new Separator());
+
+            var remove = new MenuItem { Header = "Remove arrangement change" };
+            remove.Click += (menuSender, args) =>
+                sequencer.Visualization.DeleteEvent(eventViewModel);
+            contextMenu.Items.Add(remove);
         }
 
         private void ArrangementEvent_Delete_Click(object sender, RoutedEventArgs e)
