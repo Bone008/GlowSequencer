@@ -16,6 +16,7 @@ namespace GlowSequencer.ViewModel
         private ClubArrangement _selectedArrangement;
         private ArrangementEvent _selectedEvent;
         private ClubArrangement _displayedArrangement;
+        private ClubArrangement _baseArrangement;
         private int _visualizationMode = 0;
 
         public bool IsEnabled { get { return _isEnabled; } set { SetProperty(ref _isEnabled, value); } }
@@ -46,7 +47,10 @@ namespace GlowSequencer.ViewModel
             set
             {
                 if (SetSelectedArrangement(value))
+                {
+                    _baseArrangement = value;
                     ApplyArrangement(value);
+                }
             }
         }
 
@@ -140,9 +144,12 @@ namespace GlowSequencer.ViewModel
 
         private void OnArrangementsChanged()
         {
+            if (_baseArrangement != null && !Arrangements.Contains(_baseArrangement))
+                _baseArrangement = Arrangements.FirstOrDefault(a => !a.IsLegacy);
+
             if (_selectedArrangement != null && !Arrangements.Contains(_selectedArrangement))
             {
-                SetSelectedArrangement(Arrangements.FirstOrDefault());
+                SetSelectedArrangement(_baseArrangement ?? Arrangements.FirstOrDefault());
                 ApplyArrangementForTime();
             }
             Notify(nameof(Arrangements));
@@ -176,7 +183,7 @@ namespace GlowSequencer.ViewModel
                 .LastOrDefault();
 
             ClubArrangement arrangement = activeEvent == null
-                ? Arrangements.FirstOrDefault(a => !a.IsLegacy)
+                ? (_baseArrangement ?? Arrangements.FirstOrDefault(a => !a.IsLegacy))
                 : Arrangements.FirstOrDefault(a => a.Id == activeEvent.ArrangementId);
 
             SetSelectedArrangement(arrangement);
