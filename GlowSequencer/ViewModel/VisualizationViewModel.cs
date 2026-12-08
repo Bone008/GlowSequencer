@@ -3,6 +3,7 @@ using GlowSequencer.Model;
 using System;
 using System.Collections.Generic;
 using System.Collections.ObjectModel;
+using System.Collections.Specialized;
 using System.Linq;
 using System.Windows.Media;
 
@@ -41,8 +42,9 @@ namespace GlowSequencer.ViewModel
         public VisualizationViewModel(SequencerViewModel sequencer)
         {
             this.sequencer = sequencer;
-            VisualizedTracks = sequencer.GetModel().Tracks.Select((t, i) =>
-                new VisualizedTrackViewModel(t, DefaultX(i), DefaultY(i)));
+            VisualizedTracks = sequencer.GetModel().Tracks.Select(t => new VisualizedTrackViewModel(t));
+            InitializeTrackPositions();
+            VisualizedTracks.CollectionChanged += OnVisualizedTracksChanged;
 
             ForwardPropertyEvents(nameof(sequencer.CursorPosition), sequencer, OnCursorPositionChanged, true);
             ForwardPropertyEvents(nameof(IsEnabled), this, OnIsEnabledChanged);
@@ -62,6 +64,29 @@ namespace GlowSequencer.ViewModel
 
         private static double DefaultX(int index) => 20 + (index % 4) * 195;
         private static double DefaultY(int index) => 20 + (index / 4) * 85;
+
+        private void InitializeTrackPositions()
+        {
+            for (int i = 0; i < VisualizedTracks.Count; i++)
+            {
+                VisualizedTracks[i].PositionX = DefaultX(i);
+                VisualizedTracks[i].PositionY = DefaultY(i);
+            }
+        }
+
+        private void OnVisualizedTracksChanged(object sender, NotifyCollectionChangedEventArgs e)
+        {
+            if (e.NewItems != null)
+            {
+                foreach (VisualizedTrackViewModel vm in e.NewItems)
+                {
+                    int index = VisualizedTracks.IndexOf(vm);
+                    vm.PositionX = DefaultX(index);
+                    vm.PositionY = DefaultY(index);
+                }
+            }
+            Notify(nameof(StageHeight));
+        }
 
         private void OnArrangementsChanged()
         {
@@ -250,7 +275,8 @@ namespace GlowSequencer.ViewModel
                 new Track(tl, "Track 04"),
                 new Track(tl, "Track 05"),
                 new Track(tl, "Track 06"),
-            }.Select((t, i) => new VisualizedTrackViewModel(t, DefaultX(i), DefaultY(i)));
+            }.Select(t => new VisualizedTrackViewModel(t));
+            InitializeTrackPositions();
         }
     }
 }
