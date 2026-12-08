@@ -28,14 +28,14 @@ namespace GlowSequencer.ViewModel
             set
             {
                 if (SetSelectedArrangement(value))
-                    ApplyArrangementForTime();
+                    ApplyArrangement(value);
             }
         }
 
         public ArrangementEvent SelectedEvent { get { return _selectedEvent; } set { SetProperty(ref _selectedEvent, value); } }
         public string NewArrangementName { get { return _newArrangementName; } set { SetProperty(ref _newArrangementName, value); } }
 
-        public double StageWidth => 720;
+        public double StageWidth => 820;
         public double StageHeight => Math.Max(220, ((VisualizedTracks.Count + 3) / 4) * 85 + 30);
 
         public VisualizationViewModel(SequencerViewModel sequencer)
@@ -60,7 +60,7 @@ namespace GlowSequencer.ViewModel
             return true;
         }
 
-        private static double DefaultX(int index) => 20 + (index % 4) * 165;
+        private static double DefaultX(int index) => 20 + (index % 4) * 195;
         private static double DefaultY(int index) => 20 + (index / 4) * 85;
 
         private void OnArrangementsChanged()
