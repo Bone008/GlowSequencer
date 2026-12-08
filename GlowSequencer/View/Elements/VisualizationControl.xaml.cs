@@ -104,6 +104,7 @@ namespace GlowSequencer.View
             if (Keyboard.Modifiers.HasFlag(ModifierKeys.Shift))
             {
                 // Shift disables snapping. Small wheel deltas produce small angle changes.
+                pendingWheelDelta.Remove(track);
                 ViewModel?.RotateTrack(track, e.Delta / 120.0);
             }
             else
