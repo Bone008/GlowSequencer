@@ -280,8 +280,7 @@
 
             <!-- Visual arrangement changes are displayed directly on the music waveform. -->
             <Canvas Grid.Column="2" Grid.Row="1" Height="45" VerticalAlignment="Top"
-                    ClipToBounds="True"
-                    Visibility="{Binding Visualization.IsFreeformMode, Converter={StaticResource conv_BoolToVisibility}}">
+                    ClipToBounds="True">
                 <ItemsControl ItemsSource="{Binding Visualization.TimelineArrangementEvents}"
                               Canvas.Left="{Binding ElementName=trackBlocksScroller, Path=HorizontalOffset, Converter={StaticResource conv_Invert}}"
                               Width="{Binding TimelineWidth}" Height="45">
@@ -298,17 +297,20 @@
                     </ItemsControl.ItemContainerStyle>
                     <ItemsControl.ItemTemplate>
                         <DataTemplate DataType="{x:Type vm:ArrangementEventViewModel}">
-                            <Grid Width="16" Height="45" ToolTip="{Binding ArrangementName}">
-                                <Grid.ContextMenu>
-                                    <ContextMenu>
-                                        <MenuItem Header="Remove arrangement change" Click="ArrangementEvent_Delete_Click"/>
-                                    </ContextMenu>
-                                </Grid.ContextMenu>
+                            <Canvas Width="16" Height="45" ClipToBounds="False" ToolTip="{Binding ArrangementName}">
+                                <Canvas.ContextMenu>
+                                    <ContextMenu Opened="ArrangementEvent_ContextMenu_Opened"/>
+                                </Canvas.ContextMenu>
                                 <Line X1="8" X2="8" Y1="0" Y2="45"
                                       Stroke="#FF00A8FF" StrokeThickness="2"/>
-                                <Polygon Points="0,0 16,0 8,10" Fill="#FF00A8FF"
-                                         HorizontalAlignment="Left" VerticalAlignment="Top"/>
-                            </Grid>
+                                <Polygon Points="0,0 16,0 8,10" Fill="#FF00A8FF"/>
+                                <Border Canvas.Left="14" Canvas.Top="0"
+                                        Background="#DD202020" BorderBrush="#FF00A8FF"
+                                        BorderThickness="1" CornerRadius="3" Padding="4,1">
+                                    <TextBlock Text="{Binding ArrangementName}" Foreground="White"
+                                               FontSize="10" VerticalAlignment="Center"/>
+                                </Border>
+                            </Canvas>
                         </DataTemplate>
                     </ItemsControl.ItemTemplate>
                 </ItemsControl>
