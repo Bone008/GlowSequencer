@@ -533,7 +533,7 @@ namespace GlowSequencer.View
         {
             var menuItem = sender as MenuItem;
             var contextMenu = menuItem?.Parent as ContextMenu;
-            var eventViewModel = contextMenu?.PlacementTarget?.DataContext as ArrangementEventViewModel;
+            var eventViewModel = (contextMenu?.PlacementTarget as FrameworkElement)?.DataContext as ArrangementEventViewModel;
             if (eventViewModel != null)
                 sequencer.Visualization.DeleteEvent(eventViewModel);
         }

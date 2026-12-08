@@ -24,8 +24,11 @@ namespace GlowSequencer.ViewModel
             get { return _visualizationMode; }
             set
             {
-                if (SetProperty(ref _visualizationMode, value))
+                if (_visualizationMode != value)
+                {
+                    SetProperty(ref _visualizationMode, value);
                     Notify(nameof(IsFreeformMode));
+                }
             }
         }
         public bool IsFreeformMode => VisualizationMode == 1;
