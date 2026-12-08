@@ -275,3 +275,8 @@ A project starts with **Arrangement 1** and Legacy. Arrangement 1 is the initial
 Timeline markers are centred on their exact event time. The marker label displays the arrangement that will become active. Its context menu lets the user assign any existing arrangement, including Legacy, or remove the event. Adding an event at the playback cursor initially assigns the currently selected arrangement.
 
 Normal mouse wheel rotation advances to the next absolute 45 degree angle. Shift plus wheel rotates freely in fine increments. Normal snapping is therefore reliable even with high resolution mouse wheels and touchpads.
+
+
+## Playback start behaviour
+
+Every project has an automatic **Legacy** arrangement event at exactly 0 seconds. This ensures every playback starts with the original visualiser before later scheduled arrangement changes take effect. The event is created for older projects as well as new projects, saved with the project, and cannot be reassigned or deleted. If a project already contains an event at the start, it is normalised to this Legacy event.
