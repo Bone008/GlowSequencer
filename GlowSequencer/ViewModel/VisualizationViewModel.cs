@@ -114,7 +114,10 @@ namespace GlowSequencer.ViewModel
             else
             {
                 startEvent.Time = 0;
-                startEvent.ArrangementId = ClubArrangement.LegacyArrangementId;
+                // Keep the user's saved arrangement assignment. Only repair it
+                // if it references an arrangement that no longer exists.
+                if (!Arrangements.Any(a => a.Id == startEvent.ArrangementId))
+                    startEvent.ArrangementId = ClubArrangement.LegacyArrangementId;
                 int index = ArrangementEvents.IndexOf(startEvent);
                 if (index > 0)
                 {
@@ -379,7 +382,7 @@ namespace GlowSequencer.ViewModel
             if (SelectedArrangement == null)
                 return;
 
-            // Time zero is reserved for the automatic Legacy start event.
+            // Time zero is reserved for the permanent playback-start event.
             if (sequencer.CursorPosition < 0.001f)
             {
                 SelectedEvent = ArrangementEvents.FirstOrDefault(e => Math.Abs(e.Time) < 0.001f);
@@ -423,8 +426,7 @@ namespace GlowSequencer.ViewModel
 
         public void SetEventArrangement(ArrangementEventViewModel eventViewModel, ClubArrangement arrangement)
         {
-            if (eventViewModel == null || arrangement == null ||
-                IsLegacyStartEvent(eventViewModel.GetModel()))
+            if (eventViewModel == null || arrangement == null)
                 return;
 
             eventViewModel.SetArrangement(arrangement.Id);
@@ -433,9 +435,8 @@ namespace GlowSequencer.ViewModel
 
         private static bool IsLegacyStartEvent(ArrangementEvent arrangementEvent)
         {
-            return arrangementEvent != null &&
-                Math.Abs(arrangementEvent.Time) < 0.001f &&
-                arrangementEvent.ArrangementId == ClubArrangement.LegacyArrangementId;
+            // The event is fixed at time zero regardless of its assigned arrangement.
+            return arrangementEvent != null && Math.Abs(arrangementEvent.Time) < 0.001f;
         }
 
         [Obsolete("only for designer", true)]
