@@ -13,8 +13,19 @@ namespace GlowSequencer.Model
     {
         private string _name;
 
+        public static readonly Guid LegacyArrangementId = new Guid("00000000-0000-0000-0000-000000000001");
+
         public Guid Id { get; private set; }
-        public string Name { get { return _name; } set { SetProperty(ref _name, value); } }
+        public bool IsLegacy => Id == LegacyArrangementId;
+        public string Name
+        {
+            get { return _name; }
+            set
+            {
+                if (!IsLegacy)
+                    SetProperty(ref _name, value);
+            }
+        }
         public ObservableCollection<ClubPlacement> Placements { get; private set; }
 
         public ClubArrangement(string name)
@@ -22,6 +33,11 @@ namespace GlowSequencer.Model
             Id = Guid.NewGuid();
             Name = name;
             Placements = new ObservableCollection<ClubPlacement>();
+        }
+
+        public static ClubArrangement CreateLegacy()
+        {
+            return new ClubArrangement(LegacyArrangementId, "Legacy");
         }
 
         private ClubArrangement(Guid id, string name)
