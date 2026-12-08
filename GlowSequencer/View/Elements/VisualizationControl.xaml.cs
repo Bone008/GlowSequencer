@@ -43,7 +43,7 @@ namespace GlowSequencer.View
                 PromptText = arrangement.Name
             };
 
-            if (dialog.ShowDialog() == true)
+            if (dialog.ShowDialog() == true && !string.IsNullOrWhiteSpace(dialog.PromptText))
                 arrangement.Name = dialog.PromptText.Trim();
         }
 
