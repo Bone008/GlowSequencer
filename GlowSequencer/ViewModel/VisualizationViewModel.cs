@@ -75,6 +75,9 @@ namespace GlowSequencer.ViewModel
             ForwardCollectionEvents(Arrangements, OnArrangementsChanged);
 
             SelectedArrangement = Arrangements.FirstOrDefault(a => !a.IsLegacy);
+            // Apply the time-zero Legacy event immediately, even before the
+            // playback cursor has emitted its first change notification.
+            ApplyArrangementForTime();
         }
 
         private void EnsureBuiltInArrangements()
@@ -84,6 +87,40 @@ namespace GlowSequencer.ViewModel
 
             if (!Arrangements.Any(a => !a.IsLegacy))
                 Arrangements.Insert(0, CreateDefaultArrangement("Arrangement 1"));
+
+            // Every project starts in the original visualiser. Keep a Legacy
+            // event at exactly zero seconds, replacing any conflicting event.
+            EnsureLegacyStartEvent();
+        }
+
+        private void EnsureLegacyStartEvent()
+        {
+            ArrangementEvent startEvent = ArrangementEvents
+                .FirstOrDefault(e => Math.Abs(e.Time) < 0.001f);
+
+            for (int i = ArrangementEvents.Count - 1; i >= 0; i--)
+            {
+                if (Math.Abs(ArrangementEvents[i].Time) < 0.001f &&
+                    ArrangementEvents[i] != startEvent)
+                    ArrangementEvents.RemoveAt(i);
+            }
+
+            if (startEvent == null)
+            {
+                startEvent = new ArrangementEvent(0, ClubArrangement.LegacyArrangementId);
+                ArrangementEvents.Insert(0, startEvent);
+            }
+            else
+            {
+                startEvent.Time = 0;
+                startEvent.ArrangementId = ClubArrangement.LegacyArrangementId;
+                int index = ArrangementEvents.IndexOf(startEvent);
+                if (index > 0)
+                {
+                    ArrangementEvents.RemoveAt(index);
+                    ArrangementEvents.Insert(0, startEvent);
+                }
+            }
         }
 
         private bool SetSelectedArrangement(ClubArrangement value)
