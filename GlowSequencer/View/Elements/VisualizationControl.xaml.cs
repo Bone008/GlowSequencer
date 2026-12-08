@@ -31,6 +31,22 @@ namespace GlowSequencer.View
             ViewModel?.DeleteSelectedArrangement();
         }
 
+        private void RenameArrangement_Click(object sender, RoutedEventArgs e)
+        {
+            var arrangement = ViewModel?.SelectedArrangement;
+            if (arrangement == null)
+                return;
+
+            var dialog = new PromptWindow("Rename arrangement")
+            {
+                Owner = Window.GetWindow(this),
+                PromptText = arrangement.Name
+            };
+
+            if (dialog.ShowDialog() == true)
+                arrangement.Name = dialog.PromptText.Trim();
+        }
+
         private void AddEvent_Click(object sender, RoutedEventArgs e)
         {
             ViewModel?.AddEventAtCursor();
