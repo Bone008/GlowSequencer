@@ -41,7 +41,9 @@
             <ListBox ItemsSource="{Binding ArrangementEvents}"
                      SelectedItem="{Binding SelectedEvent}"
                      Height="48" Background="#222222" Foreground="White"
-                     BorderBrush="#555555">
+                     BorderBrush="#555555"
+                     ScrollViewer.HorizontalScrollBarVisibility="Auto"
+                     ScrollViewer.VerticalScrollBarVisibility="Disabled">
                 <ListBox.ItemsPanel>
                     <ItemsPanelTemplate>
                         <StackPanel Orientation="Horizontal"/>
@@ -84,7 +86,8 @@
                         <DataTemplate DataType="{x:Type vm:VisualizedTrackViewModel}">
                             <Border Width="180" Height="36" Background="#303030"
                                     BorderBrush="#777777" BorderThickness="1" CornerRadius="3"
-                                    Padding="2" Cursor="SizeAll" RenderTransformOrigin="0.5,0.5"
+                                    Padding="2" Cursor="SizeAll" ToolTip="Drag to move. Use the mouse wheel to rotate."
+                                    RenderTransformOrigin="0.5,0.5"
                                     MouseLeftButtonDown="Club_MouseLeftButtonDown"
                                     MouseMove="Club_MouseMove"
                                     MouseLeftButtonUp="Club_MouseLeftButtonUp"
