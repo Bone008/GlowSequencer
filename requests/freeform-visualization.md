@@ -251,3 +251,16 @@ The first implementation is now present on the feature branch.
 
 This implementation has not yet been built or runtime tested in Visual Studio. The next validation step is to build the feature branch and test both an existing project and a newly saved project before treating the feature as complete.
 
+
+
+## UI refinement decisions
+
+The original visualisation remains the default. A compact selector switches between **Legacy** and **Freeform** modes. The legacy mode retains the original list presentation.
+
+The freeform toolbar stays minimal: one arrangement selector, a create button, and a delete button. Arrangement names can be changed through the selector's context menu, so a permanent text field is not needed.
+
+Club rotation uses the mouse wheel. Normal scrolling changes the angle in 45 degree increments. Holding Shift while scrolling uses fine 1 degree increments without snapping. Positions remain freely movable and are not grid snapped.
+
+The freeform canvas fills the available visualisation area and resizes with its window.
+
+Arrangement changes are created from the waveform context menu at the current playback cursor. They appear as markers on the waveform. Clicking a marker navigates to its time, and its context menu allows it to be removed. Only one arrangement change is retained at a given timestamp.
