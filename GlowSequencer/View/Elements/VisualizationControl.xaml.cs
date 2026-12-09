@@ -53,11 +53,6 @@ namespace GlowSequencer.View
                 arrangement.Name = dialog.PromptText.Trim();
         }
 
-        private void AddEvent_Click(object sender, RoutedEventArgs e)
-        {
-            ViewModel?.AddEventAtCursor();
-        }
-
         private void DeleteEvent_Click(object sender, RoutedEventArgs e)
         {
             ViewModel?.DeleteSelectedEvent();
