@@ -97,7 +97,9 @@ namespace GlowSequencer.View
                 return;
 
             Point pointer = GetStagePosition(e.GetPosition(stageCanvas));
-            ViewModel?.MoveTrack(draggedTrack, pointer.X - dragOffset.X, pointer.Y - dragOffset.Y);
+            Point position = ClampTrackPosition(
+                draggedTrack, pointer.X - dragOffset.X, pointer.Y - dragOffset.Y);
+            ViewModel?.MoveTrack(draggedTrack, position.X, position.Y);
         }
 
         private void Club_MouseLeftButtonUp(object sender, MouseButtonEventArgs e)
@@ -111,8 +113,6 @@ namespace GlowSequencer.View
 
         private Point GetStagePosition(Point viewportPosition)
         {
-            double centerX = stageCanvas.ActualWidth / 2.0;
-            double centerY = stageCanvas.ActualHeight / 2.0;
             return new Point(
                 (viewportPosition.X - stageTranslateTransform.X) / zoom,
                 (viewportPosition.Y - stageTranslateTransform.Y) / zoom);
@@ -138,9 +138,102 @@ namespace GlowSequencer.View
 
         private void ResetZoom_Click(object sender, RoutedEventArgs e)
         {
-            SetZoom(1.0);
-            stageTranslateTransform.X = 0;
-            stageTranslateTransform.Y = 0;
+            FitToContents();
+        }
+
+        private void VisualizationControl_Loaded(object sender, RoutedEventArgs e)
+        {
+            FitToContents();
+        }
+
+        private void FitToContents()
+        {
+            if (stageCanvas.ActualWidth <= 0 || stageCanvas.ActualHeight <= 0 ||
+                ViewModel?.VisualizedTracks == null)
+                return;
+
+            var tracks = ViewModel.VisualizedTracks.ToList();
+            if (tracks.Count == 0)
+            {
+                SetZoom(1.0);
+                stageTranslateTransform.X = 0;
+                stageTranslateTransform.Y = 0;
+                return;
+            }
+
+            const double clubWidth = 180.0;
+            const double clubHeight = 36.0;
+            const double margin = 30.0;
+
+            double minX = double.MaxValue;
+            double minY = double.MaxValue;
+            double maxX = double.MinValue;
+            double maxY = double.MinValue;
+
+            foreach (var track in tracks)
+            {
+                double radians = track.Rotation * Math.PI / 180.0;
+                double boundsWidth = Math.Abs(clubWidth * Math.Cos(radians)) +
+                                     Math.Abs(clubHeight * Math.Sin(radians));
+                double boundsHeight = Math.Abs(clubWidth * Math.Sin(radians)) +
+                                      Math.Abs(clubHeight * Math.Cos(radians));
+                double centerX = track.PositionX + clubWidth / 2.0;
+                double centerY = track.PositionY + clubHeight / 2.0;
+
+                minX = Math.Min(minX, centerX - boundsWidth / 2.0);
+                maxX = Math.Max(maxX, centerX + boundsWidth / 2.0);
+                minY = Math.Min(minY, centerY - boundsHeight / 2.0);
+                maxY = Math.Max(maxY, centerY + boundsHeight / 2.0);
+            }
+
+            double contentWidth = Math.Max(1.0, maxX - minX);
+            double contentHeight = Math.Max(1.0, maxY - minY);
+            double availableWidth = Math.Max(1.0, stageCanvas.ActualWidth - margin * 2.0);
+            double availableHeight = Math.Max(1.0, stageCanvas.ActualHeight - margin * 2.0);
+            double fitZoom = Math.Min(availableWidth / contentWidth, availableHeight / contentHeight);
+
+            SetZoom(fitZoom);
+            stageTranslateTransform.X =
+                (stageCanvas.ActualWidth - contentWidth * zoom) / 2.0 - minX * zoom;
+            stageTranslateTransform.Y =
+                (stageCanvas.ActualHeight - contentHeight * zoom) / 2.0 - minY * zoom;
+        }
+
+        private Point ClampTrackPosition(VisualizedTrackViewModel track, double x, double y)
+        {
+            const double clubWidth = 180.0;
+            const double clubHeight = 36.0;
+
+            double radians = track.Rotation * Math.PI / 180.0;
+            double boundsWidth = Math.Abs(clubWidth * Math.Cos(radians)) +
+                                 Math.Abs(clubHeight * Math.Sin(radians));
+            double boundsHeight = Math.Abs(clubWidth * Math.Sin(radians)) +
+                                  Math.Abs(clubHeight * Math.Cos(radians));
+
+            double visibleLeft = -stageTranslateTransform.X / zoom;
+            double visibleTop = -stageTranslateTransform.Y / zoom;
+            double visibleRight = (stageCanvas.ActualWidth - stageTranslateTransform.X) / zoom;
+            double visibleBottom = (stageCanvas.ActualHeight - stageTranslateTransform.Y) / zoom;
+
+            double minCenterX = visibleLeft + boundsWidth / 2.0;
+            double maxCenterX = visibleRight - boundsWidth / 2.0;
+            double minCenterY = visibleTop + boundsHeight / 2.0;
+            double maxCenterY = visibleBottom - boundsHeight / 2.0;
+
+            double centerX = x + clubWidth / 2.0;
+            double centerY = y + clubHeight / 2.0;
+
+            if (minCenterX > maxCenterX)
+                centerX = (visibleLeft + visibleRight) / 2.0;
+            else
+                centerX = Math.Max(minCenterX, Math.Min(maxCenterX, centerX));
+
+            if (minCenterY > maxCenterY)
+                centerY = (visibleTop + visibleBottom) / 2.0;
+            else
+                centerY = Math.Max(minCenterY, Math.Min(maxCenterY, centerY));
+
+            return new Point(centerX - clubWidth / 2.0, centerY - clubHeight / 2.0);
         }
 
         private void StageCanvas_PreviewMouseDown(object sender, MouseButtonEventArgs e)
