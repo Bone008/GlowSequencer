@@ -62,6 +62,7 @@ namespace GlowSequencer.View
         private bool dragNeedsToOvercomeThreshold = false;
         private int dragTrackBaseline = -1;
         private List<DraggedBlockData> draggedBlocks = null;
+        private IDisposable dragTransaction = null;
 
         public MainWindow()
         {
@@ -250,6 +251,7 @@ namespace GlowSequencer.View
                 dragNeedsToOvercomeThreshold = true;
                 dragTrackBaseline = GetTrackIndexFromOffset(dragStart.Y);
                 draggedBlocks = sequencer.SelectedBlocks.Select(b => new DraggedBlockData { block = b, initialDuration = b.Duration, initialStartTime = b.StartTime }).ToList();
+                dragTransaction = sequencer.ActionManager.CreateTransaction(false);
 
                 controlBlock.CaptureMouse();
                 e.Handled = true;
@@ -273,7 +275,7 @@ namespace GlowSequencer.View
                 if (!dragNeedsToOvercomeThreshold)
                     e.Handled = true;
 
-                // this would be the place to record the undo/redo action (1 for all blocks)
+                FinishBlockDrag();
 
                 // reset drag state
                 dragMode = BlockDragMode.None;
@@ -336,6 +338,7 @@ namespace GlowSequencer.View
             dragNeedsToOvercomeThreshold = true;
             dragTrackBaseline = GetTrackIndexFromOffset(dragStart.Y);
             draggedBlocks = sequencer.SelectedBlocks.Select(b => new DraggedBlockData { block = b, initialDuration = b.Duration, initialStartTime = b.StartTime }).ToList();
+            dragTransaction = sequencer.ActionManager.CreateTransaction(false);
 
 
             e.Mode = ManipulationModes.Translate;
@@ -350,7 +353,7 @@ namespace GlowSequencer.View
 
             BlockViewModel block = ((sender as FrameworkElement).DataContext as BlockViewModel);
 
-            // this would be the place to record the undo/redo action (1 for all blocks)
+            FinishBlockDrag();
 
             // reset drag state
             dragMode = BlockDragMode.None;
@@ -371,6 +374,12 @@ namespace GlowSequencer.View
             HandleDrag(block, (e.Manipulators.First().GetPosition(timeline) - dragStart));
 
             e.Handled = true;
+        }
+
+        private void FinishBlockDrag()
+        {
+            dragTransaction?.Dispose();
+            dragTransaction = null;
         }
 
         private void HandleDrag(BlockViewModel principal, Vector delta)
