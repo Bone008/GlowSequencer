@@ -255,7 +255,7 @@ This implementation has not yet been built or runtime tested in Visual Studio. T
 
 ## UI refinement decisions
 
-The original visualisation remains the default. A compact selector switches between **Legacy** and **Freeform** modes. The legacy mode retains the original list presentation.
+The original visualisation remains the default. A compact selector switches between **Default** and named freeform arrangements. The legacy mode retains the original list presentation.
 
 The freeform toolbar stays minimal: one arrangement selector, a create button, and a delete button. Arrangement names can be changed through the selector's context menu, so a permanent text field is not needed.
 
@@ -272,7 +272,7 @@ The arrangement selector is the single mode switch. It always contains a built-i
 
 A project starts with **Default** only. The user creates the first custom arrangement by pressing the plus button, which creates **Arrangement 1**. Further arrangements are created in the same way. Each new arrangement starts from the standard initial club layout with zero rotation, rather than copying the currently displayed arrangement. Existing arrangements remain unchanged. Each arrangement stores its own positions and rotations.
 
-Timeline markers are centred on their exact event time. The marker label displays the arrangement that will become active. Its context menu lets the user assign any existing arrangement, including Legacy, or remove the event. Adding an event at the playback cursor initially assigns the currently selected arrangement.
+Timeline markers are centred on their exact event time. The marker label displays the arrangement that will become active. Its context menu lets the user assign any existing arrangement, including Default, or remove the event. Adding an event at the playback cursor initially assigns the currently selected arrangement.
 
 Normal mouse wheel rotation advances to the next absolute 45 degree angle. Shift plus wheel rotates freely in fine increments. Normal snapping is therefore reliable even with high resolution mouse wheels and touchpads.
 
