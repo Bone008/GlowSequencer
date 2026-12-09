@@ -37,7 +37,7 @@ namespace GlowSequencer.Model
 
         public static ClubArrangement CreateLegacy()
         {
-            return new ClubArrangement(LegacyArrangementId, "Legacy");
+            return new ClubArrangement(LegacyArrangementId, "Default");
         }
 
         private ClubArrangement(Guid id, string name)
@@ -62,7 +62,10 @@ namespace GlowSequencer.Model
             if (!Guid.TryParse((string)element.Attribute("id"), out id))
                 id = Guid.NewGuid();
 
-            var result = new ClubArrangement(id, (string)element.Attribute("name") ?? "Arrangement");
+            var arrangementName = id == LegacyArrangementId
+                ? "Default"
+                : (string)element.Attribute("name") ?? "Arrangement";
+            var result = new ClubArrangement(id, arrangementName);
             foreach (var placement in element.Element("clubs")?.Elements("club") ?? Enumerable.Empty<XElement>())
             {
                 var parsedPlacement = ClubPlacement.FromXML(placement);
