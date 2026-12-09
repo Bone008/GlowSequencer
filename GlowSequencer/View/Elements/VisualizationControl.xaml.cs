@@ -1,9 +1,11 @@
 using System;
 using System.Collections.Generic;
+using System.ComponentModel;
 using System.Linq;
 using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Input;
+using System.Windows.Threading;
 using GlowSequencer.ViewModel;
 
 namespace GlowSequencer.View
@@ -27,6 +29,39 @@ namespace GlowSequencer.View
         public VisualizationControl()
         {
             InitializeComponent();
+            DataContextChanged += VisualizationControl_DataContextChanged;
+        }
+
+        private void VisualizationControl_DataContextChanged(object sender, DependencyPropertyChangedEventArgs e)
+        {
+            if (e.OldValue is INotifyPropertyChanged oldViewModel)
+                oldViewModel.PropertyChanged -= ViewModel_PropertyChanged;
+
+            if (e.NewValue is INotifyPropertyChanged newViewModel)
+                newViewModel.PropertyChanged += ViewModel_PropertyChanged;
+
+            ScheduleFitToContents();
+        }
+
+        private void ViewModel_PropertyChanged(object sender, PropertyChangedEventArgs e)
+        {
+            if (e.PropertyName == nameof(VisualizationViewModel.SelectedArrangement) ||
+                e.PropertyName == nameof(VisualizationViewModel.IsFreeformMode))
+                ScheduleFitToContents();
+        }
+
+        private void ScheduleFitToContents()
+        {
+            if (!IsLoaded)
+                return;
+
+            Dispatcher.BeginInvoke(
+                DispatcherPriority.Loaded,
+                new Action(() =>
+                {
+                    if (stageCanvas.IsVisible)
+                        FitToContents();
+                }));
         }
 
         private void NewArrangement_Click(object sender, RoutedEventArgs e)
