@@ -554,9 +554,14 @@ namespace GlowSequencer.View
             contextMenu.VerticalOffset = 25;
             contextMenu.IsOpen = true;
 
-            Dispatcher.BeginInvoke(new Action(() =>
-                setArrangementEventMenu.IsSubmenuOpen = true),
-                System.Windows.Threading.DispatcherPriority.Input);
+            var setArrangementMenu = contextMenu.Items.OfType<MenuItem>()
+                .FirstOrDefault(item => item.Header?.ToString() == "Set arrangement change here");
+            if (setArrangementMenu != null)
+            {
+                Dispatcher.BeginInvoke(new Action(() =>
+                    setArrangementMenu.IsSubmenuOpen = true),
+                    System.Windows.Threading.DispatcherPriority.Input);
+            }
 
             e.Handled = true;
         }
