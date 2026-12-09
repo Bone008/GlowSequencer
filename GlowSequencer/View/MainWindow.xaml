@@ -265,8 +265,7 @@
                 <local:WaveformControl.ContextMenu>
                     <ContextMenu>
                         <MenuItem Header="Add marker" Command="local:SequencerCommands.AddNote" />
-                        <MenuItem x:Name="setArrangementEventMenu"
-                                  Header="Set arrangement change here"
+                        <MenuItem Header="Set arrangement change here"
                                   InputGestureText="Ctrl+Shift+M"
                                   SubmenuOpened="ArrangementCreateMenu_SubmenuOpened"/>
                         <Separator/>
