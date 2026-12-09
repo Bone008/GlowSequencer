@@ -13,6 +13,7 @@ namespace GlowSequencer.View
     public partial class VisualizationControl : UserControl
     {
         private VisualizedTrackViewModel draggedTrack;
+        private double zoom = 1.0;
         private Point dragOffset;
         private readonly Dictionary<VisualizedTrackViewModel, int> pendingWheelDelta =
             new Dictionary<VisualizedTrackViewModel, int>();
@@ -50,7 +51,21 @@ namespace GlowSequencer.View
             };
 
             if (dialog.ShowDialog() == true && !string.IsNullOrWhiteSpace(dialog.PromptText))
-                arrangement.Name = dialog.PromptText.Trim();
+            {
+                string newName = dialog.PromptText.Trim();
+                bool nameAlreadyExists = ViewModel.Arrangements.Any(a =>
+                    a != arrangement && string.Equals(a.Name?.Trim(), newName, StringComparison.OrdinalIgnoreCase));
+
+                if (nameAlreadyExists)
+                {
+                    MessageBox.Show(Window.GetWindow(this),
+                        "Another arrangement already uses that name. Please choose a different name.",
+                        "Duplicate arrangement name", MessageBoxButton.OK, MessageBoxImage.Warning);
+                    return;
+                }
+
+                arrangement.Name = newName;
+            }
         }
 
         private void DeleteEvent_Click(object sender, RoutedEventArgs e)
@@ -66,7 +81,7 @@ namespace GlowSequencer.View
                 return;
 
             draggedTrack = track;
-            Point pointer = e.GetPosition(stageCanvas);
+            Point pointer = GetStagePosition(e.GetPosition(stageCanvas));
             dragOffset = new Point(pointer.X - track.PositionX, pointer.Y - track.PositionY);
             element.CaptureMouse();
             e.Handled = true;
@@ -77,7 +92,7 @@ namespace GlowSequencer.View
             if (draggedTrack == null || e.LeftButton != MouseButtonState.Pressed)
                 return;
 
-            Point pointer = e.GetPosition(stageCanvas);
+            Point pointer = GetStagePosition(e.GetPosition(stageCanvas));
             ViewModel?.MoveTrack(draggedTrack, pointer.X - dragOffset.X, pointer.Y - dragOffset.Y);
         }
 
@@ -87,6 +102,51 @@ namespace GlowSequencer.View
                 element.ReleaseMouseCapture();
 
             draggedTrack = null;
+            e.Handled = true;
+        }
+
+        private Point GetStagePosition(Point viewportPosition)
+        {
+            double centerX = stageCanvas.ActualWidth / 2.0;
+            double centerY = stageCanvas.ActualHeight / 2.0;
+            return new Point(
+                (viewportPosition.X - centerX) / zoom + centerX,
+                (viewportPosition.Y - centerY) / zoom + centerY);
+        }
+
+        private void SetZoom(double value)
+        {
+            zoom = Math.Max(0.25, Math.Min(4.0, value));
+            var transform = stageItemsControl.RenderTransform as System.Windows.Media.ScaleTransform;
+            if (transform != null)
+            {
+                transform.ScaleX = zoom;
+                transform.ScaleY = zoom;
+            }
+            zoomLabel.Text = Math.Round(zoom * 100).ToString("0") + "%";
+        }
+
+        private void ZoomIn_Click(object sender, RoutedEventArgs e)
+        {
+            SetZoom(zoom * 1.2);
+        }
+
+        private void ZoomOut_Click(object sender, RoutedEventArgs e)
+        {
+            SetZoom(zoom / 1.2);
+        }
+
+        private void ResetZoom_Click(object sender, RoutedEventArgs e)
+        {
+            SetZoom(1.0);
+        }
+
+        private void StageCanvas_PreviewMouseWheel(object sender, MouseWheelEventArgs e)
+        {
+            if ((Keyboard.Modifiers & ModifierKeys.Control) != ModifierKeys.Control)
+                return;
+
+            SetZoom(zoom * Math.Pow(1.2, e.Delta / 120.0));
             e.Handled = true;
         }
 
