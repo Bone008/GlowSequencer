@@ -7,7 +7,8 @@
              mc:Ignorable="d"
              d:DesignHeight="250" d:DesignWidth="500"
              d:DataContext="{d:DesignInstance vm:VisualizationViewModel, IsDesignTimeCreatable=True}"
-             Background="Black">
+             Background="Black"
+             Loaded="VisualizationControl_Loaded">
     <Grid>
         <Grid.RowDefinitions>
             <RowDefinition Height="Auto"/>
@@ -92,7 +93,7 @@
                     PreviewMouseMove="StageCanvas_PreviewMouseMove"
                     PreviewMouseUp="StageCanvas_PreviewMouseUp">
                 <ItemsControl x:Name="stageItemsControl" ItemsSource="{Binding VisualizedTracks}"
-                              RenderTransformOrigin="0.5,0.5"
+                              RenderTransformOrigin="0,0"
                               Width="{Binding ActualWidth, ElementName=stageCanvas}"
                               Height="{Binding ActualHeight, ElementName=stageCanvas}"
                               Background="Transparent">
