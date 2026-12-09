@@ -146,6 +146,12 @@ namespace GlowSequencer.View
             FitToContents();
         }
 
+        private void StageCanvas_IsVisibleChanged(object sender, DependencyPropertyChangedEventArgs e)
+        {
+            if (stageCanvas.IsVisible)
+                FitToContents();
+        }
+
         private void FitToContents()
         {
             if (stageCanvas.ActualWidth <= 0 || stageCanvas.ActualHeight <= 0 ||
