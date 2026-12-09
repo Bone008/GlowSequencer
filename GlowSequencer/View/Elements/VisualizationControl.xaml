@@ -31,13 +31,16 @@
                     Click="DeleteArrangement_Click"
                     IsEnabled="{Binding CanDeleteSelectedArrangement}"
                     ToolTip="Delete the selected arrangement"/>
-            <Separator Margin="8,0" Background="#777777"/>
-            <Button Content="−" Width="26" Padding="2" Click="ZoomOut_Click" ToolTip="Zoom out"/>
-            <TextBlock x:Name="zoomLabel" Text="100%" Foreground="White"
-                       VerticalAlignment="Center" MinWidth="42" TextAlignment="Center"/>
-            <Button Content="+" Width="26" Padding="2" Click="ZoomIn_Click" ToolTip="Zoom in"/>
-            <Button Content="Reset" Margin="4,0,0,0" Padding="5,2"
-                    Click="ResetZoom_Click" ToolTip="Reset zoom and view position"/>
+            <StackPanel Orientation="Horizontal"
+                        Visibility="{Binding IsFreeformMode, Converter={StaticResource conv_BoolToVisibility}}">
+                <Separator Margin="8,0" Background="#777777" Width="1" Height="18"/>
+                <Button Content="−" Width="26" Padding="2" Click="ZoomOut_Click" ToolTip="Zoom out"/>
+                <TextBlock x:Name="zoomLabel" Text="100%" Foreground="White"
+                           VerticalAlignment="Center" MinWidth="42" TextAlignment="Center"/>
+                <Button Content="+" Width="26" Padding="2" Click="ZoomIn_Click" ToolTip="Zoom in"/>
+                <Button Content="Reset" Margin="4,0,0,0" Padding="5,2"
+                        Click="ResetZoom_Click" ToolTip="Reset zoom and view position"/>
+            </StackPanel>
         </DockPanel>
 
         <!-- Original visualisation, shown when the Default arrangement is selected. -->
