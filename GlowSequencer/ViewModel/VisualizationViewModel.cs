@@ -36,8 +36,7 @@ namespace GlowSequencer.ViewModel
         public bool CanRenameSelectedArrangement =>
             SelectedArrangement != null && !SelectedArrangement.IsLegacy;
         public bool CanDeleteSelectedArrangement =>
-            SelectedArrangement != null && !SelectedArrangement.IsLegacy &&
-            Arrangements.Count(a => !a.IsLegacy) > 1;
+            SelectedArrangement != null && !SelectedArrangement.IsLegacy;
         public ReadOnlyContinuousCollection<VisualizedTrackViewModel> VisualizedTracks { get; private set; }
         public ObservableCollection<ClubArrangement> Arrangements => sequencer == null ? new ObservableCollection<ClubArrangement>() : sequencer.GetModel().ClubArrangements;
         public ObservableCollection<ArrangementEvent> ArrangementEvents => sequencer == null ? new ObservableCollection<ArrangementEvent>() : sequencer.GetModel().ArrangementEvents;
@@ -76,8 +75,8 @@ namespace GlowSequencer.ViewModel
             ForwardCollectionEvents(Arrangements, OnArrangementsChanged);
 
             SelectedArrangement = Arrangements.FirstOrDefault(a => !a.IsLegacy);
-            // Apply the time-zero Legacy event immediately, even before the
-            // playback cursor has emitted its first change notification.
+            // Apply the permanent time-zero Default event immediately, even
+            // before the playback cursor has emitted its first change notification.
             ApplyArrangementForTime();
         }
 
@@ -86,11 +85,9 @@ namespace GlowSequencer.ViewModel
             if (!Arrangements.Any(a => a.IsLegacy))
                 Arrangements.Add(ClubArrangement.CreateLegacy());
 
-            if (!Arrangements.Any(a => !a.IsLegacy))
-                Arrangements.Insert(0, CreateDefaultArrangement("Arrangement 1"));
-
-            // Every project starts in the original visualiser. Keep a Legacy
-            // event at exactly zero seconds, replacing any conflicting event.
+            // Do not create a custom arrangement automatically. The user
+            // creates the first one explicitly with the plus button.
+            // Every project has a Default event at exactly zero seconds.
             EnsureLegacyStartEvent();
         }
 
@@ -233,7 +230,7 @@ namespace GlowSequencer.ViewModel
                 .LastOrDefault();
 
             ClubArrangement arrangement = activeEvent == null
-                ? (_baseArrangement ?? Arrangements.FirstOrDefault(a => !a.IsLegacy))
+                ? (_baseArrangement ?? Arrangements.FirstOrDefault(a => a.IsLegacy))
                 : Arrangements.FirstOrDefault(a => a.Id == activeEvent.ArrangementId);
 
             SetSelectedArrangement(arrangement);
@@ -365,13 +362,18 @@ namespace GlowSequencer.ViewModel
             if (SelectedArrangement == null || SelectedArrangement.IsLegacy)
                 return;
 
-            if (Arrangements.Count(a => !a.IsLegacy) <= 1)
-                return;
-
             Guid id = SelectedArrangement.Id;
+            ClubArrangement defaultArrangement = Arrangements.FirstOrDefault(a => a.IsLegacy);
             for (int i = ArrangementEvents.Count - 1; i >= 0; i--)
-                if (ArrangementEvents[i].ArrangementId == id)
+            {
+                if (ArrangementEvents[i].ArrangementId != id)
+                    continue;
+
+                if (Math.Abs(ArrangementEvents[i].Time) < 0.001f && defaultArrangement != null)
+                    ArrangementEvents[i].ArrangementId = defaultArrangement.Id;
+                else
                     ArrangementEvents.RemoveAt(i);
+            }
 
             Arrangements.Remove(SelectedArrangement);
             SelectedArrangement = Arrangements.FirstOrDefault();
