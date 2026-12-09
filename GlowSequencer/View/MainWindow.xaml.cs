@@ -547,24 +547,49 @@ namespace GlowSequencer.View
                 (focused is ComboBox && ((ComboBox)focused).IsEditable))
                 return;
 
-            var contextMenu = waveform.ContextMenu;
-            contextMenu.PlacementTarget = waveform;
-            contextMenu.Placement = PlacementMode.RelativePoint;
+            // If the cursor is on an existing marker, the choices edit that marker.
+            // Otherwise, choosing an arrangement creates a new marker at the cursor.
+            double markerTolerance = sequencer.TimePixelScale > 0
+                ? 8.0 / sequencer.TimePixelScale
+                : 0.001;
+            var existingEvent = sequencer.Visualization.TimelineArrangementEvents
+                .Where(ev => Math.Abs(ev.TimeSeconds - sequencer.CursorPosition) <= markerTolerance)
+                .OrderBy(ev => Math.Abs(ev.TimeSeconds - sequencer.CursorPosition))
+                .FirstOrDefault();
+
+            // This is a dedicated layout picker, not the waveform's right-click menu.
+            var layoutMenu = new ContextMenu
+            {
+                PlacementTarget = waveform,
+                Placement = PlacementMode.RelativePoint
+            };
+
+            foreach (var arrangement in sequencer.Visualization.Arrangements.ToList())
+            {
+                var item = new MenuItem
+                {
+                    Header = arrangement.Name,
+                    IsCheckable = existingEvent != null,
+                    IsChecked = existingEvent != null && existingEvent.ArrangementId == arrangement.Id
+                };
+
+                item.Click += (menuSender, args) =>
+                {
+                    if (existingEvent != null)
+                        sequencer.Visualization.SetEventArrangement(existingEvent, arrangement);
+                    else
+                        sequencer.Visualization.AddEventAtCursor(arrangement);
+                };
+
+                layoutMenu.Items.Add(item);
+            }
+
             double markerX = sequencer.CursorPosition * sequencer.TimePixelScale -
                 trackBlocksScroller.HorizontalOffset;
-            contextMenu.HorizontalOffset = Math.Max(0,
+            layoutMenu.HorizontalOffset = Math.Max(0,
                 Math.Min(markerX, Math.Max(0, waveform.ActualWidth - 20)));
-            contextMenu.VerticalOffset = 25;
-            contextMenu.IsOpen = true;
-
-            var setArrangementMenu = contextMenu.Items.OfType<MenuItem>()
-                .FirstOrDefault(item => item.Header?.ToString() == "Set arrangement change here");
-            if (setArrangementMenu != null)
-            {
-                Dispatcher.BeginInvoke(new Action(() =>
-                    setArrangementMenu.IsSubmenuOpen = true),
-                    System.Windows.Threading.DispatcherPriority.Input);
-            }
+            layoutMenu.VerticalOffset = 25;
+            layoutMenu.IsOpen = true;
 
             e.Handled = true;
         }
