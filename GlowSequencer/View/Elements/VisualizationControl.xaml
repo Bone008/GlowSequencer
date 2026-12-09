@@ -76,11 +76,16 @@
         <!-- The freeform canvas always occupies the full available visualiser area. -->
         <Grid Grid.Row="1"
               Visibility="{Binding IsFreeformMode, Converter={StaticResource conv_BoolToVisibility}}">
-            <Canvas x:Name="stageCanvas" Background="#181818" ClipToBounds="True">
-                <ItemsControl ItemsSource="{Binding VisualizedTracks}"
+            <Canvas x:Name="stageCanvas" Background="#181818" ClipToBounds="True"
+                    PreviewMouseWheel="StageCanvas_PreviewMouseWheel">
+                <ItemsControl x:Name="stageItemsControl" ItemsSource="{Binding VisualizedTracks}"
+                              RenderTransformOrigin="0.5,0.5"
                               Width="{Binding ActualWidth, ElementName=stageCanvas}"
                               Height="{Binding ActualHeight, ElementName=stageCanvas}"
                               Background="Transparent">
+                    <ItemsControl.RenderTransform>
+                        <ScaleTransform/>
+                    </ItemsControl.RenderTransform>
                     <ItemsControl.ItemsPanel>
                         <ItemsPanelTemplate>
                             <Canvas/>
@@ -133,6 +138,19 @@
                     </ItemsControl.ItemTemplate>
                 </ItemsControl>
             </Canvas>
+            <Border HorizontalAlignment="Right" VerticalAlignment="Top" Margin="8"
+                    Background="#CC303030" CornerRadius="3" Padding="4">
+                <StackPanel Orientation="Horizontal">
+                    <Button Content="−" Width="26" Padding="2" Click="ZoomOut_Click"
+                            ToolTip="Zoom out"/>
+                    <TextBlock x:Name="zoomLabel" Text="100%" Foreground="White"
+                               VerticalAlignment="Center" MinWidth="42" TextAlignment="Center"/>
+                    <Button Content="+" Width="26" Padding="2" Click="ZoomIn_Click"
+                            ToolTip="Zoom in"/>
+                    <Button Content="Reset" Margin="4,0,0,0" Padding="5,2"
+                            Click="ResetZoom_Click" ToolTip="Reset zoom to 100%"/>
+                </StackPanel>
+            </Border>
         </Grid>
 
         <Rectangle Grid.RowSpan="2"
