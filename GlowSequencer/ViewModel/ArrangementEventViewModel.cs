@@ -20,9 +20,11 @@ namespace GlowSequencer.ViewModel
             {
                 var arrangement = sequencer.GetModel().ClubArrangements
                     .FirstOrDefault(a => a.Id == model.ArrangementId);
+                if (arrangement != null)
+                    return arrangement.Name;
                 if (model.ArrangementId == ClubArrangement.LegacyArrangementId)
-                    return "Legacy";
-                return arrangement?.Name ?? "Unknown arrangement";
+                    return "Default";
+                return "Unknown arrangement";
             }
         }
         // The marker graphic is 16 px wide. Offset it by half its width so its
