@@ -268,9 +268,9 @@ Arrangement changes are created from the waveform context menu at the current pl
 
 ## Arrangement workflow update
 
-The arrangement selector is the single mode switch. It always contains a built-in **Legacy** entry alongside named freeform arrangements. Selecting Legacy shows the original visualiser. Selecting any named arrangement shows the freeform editor. Legacy cannot be renamed or deleted.
+The arrangement selector is the single mode switch. It always contains a built-in **Default** entry. Selecting Default shows the original visualiser. Selecting any named arrangement shows the freeform editor. Default cannot be renamed or deleted.
 
-A project starts with **Arrangement 1** and Legacy. Arrangement 1 is the initial editable snapshot. Creating another arrangement starts from the standard initial club layout with zero rotation, rather than copying the currently displayed arrangement. Existing arrangements remain unchanged. Each arrangement stores its own positions and rotations.
+A project starts with **Default** only. The user creates the first custom arrangement by pressing the plus button, which creates **Arrangement 1**. Further arrangements are created in the same way. Each new arrangement starts from the standard initial club layout with zero rotation, rather than copying the currently displayed arrangement. Existing arrangements remain unchanged. Each arrangement stores its own positions and rotations.
 
 Timeline markers are centred on their exact event time. The marker label displays the arrangement that will become active. Its context menu lets the user assign any existing arrangement, including Legacy, or remove the event. Adding an event at the playback cursor initially assigns the currently selected arrangement.
 
@@ -279,4 +279,4 @@ Normal mouse wheel rotation advances to the next absolute 45 degree angle. Shift
 
 ## Playback start behaviour
 
-Every project has a permanent arrangement event at exactly 0 seconds. It is created for older projects as well as new projects and saved with the project. The event cannot be moved or deleted, but its assigned arrangement can be changed freely, including to Legacy or any named arrangement. A newly created event defaults to Legacy. When an existing project already has an event at the start, its saved arrangement assignment is preserved.
+Every project has a permanent arrangement event at exactly 0 seconds. It is created for older projects as well as new projects and saved with the project. The event cannot be moved or deleted, but its assigned arrangement can be changed freely, including to Default or any named arrangement. A newly created event defaults to Default. When an existing project already has an event at the start, its saved arrangement assignment is preserved.
