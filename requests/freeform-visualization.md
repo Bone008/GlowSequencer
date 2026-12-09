@@ -286,4 +286,4 @@ Every project has a permanent arrangement event at exactly 0 seconds. It is crea
 
 Creating an arrangement change always requires an explicit destination. The waveform context menu contains a **Set arrangement change here** submenu listing all available arrangements. Selecting one creates or updates the marker at the current cursor position with that arrangement. It never silently uses whichever arrangement happens to be selected in the visualisation toolbar. At 0 seconds, the permanent start marker is reassigned instead of creating a second marker.
 
-The same arrangement selection menu can be opened with **Ctrl+Shift+M**. The shortcut is ignored while a text input or combo box is being edited.
+The **Ctrl+Shift+M** shortcut opens a dedicated dropdown containing only the available arrangements. If the cursor is positioned on an existing marker, choosing an arrangement changes that marker. Otherwise, it creates a new marker at the cursor. The shortcut is ignored while a text input or editable combo box is being edited.
