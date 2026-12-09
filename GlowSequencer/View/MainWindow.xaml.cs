@@ -543,14 +543,17 @@ namespace GlowSequencer.View
 
             // Do not steal the shortcut while the user is editing text or a combo box.
             var focused = Keyboard.FocusedElement as DependencyObject;
-            if (focused is TextBoxBase || focused is PasswordBox || focused is ComboBox)
+            if (focused is TextBoxBase || focused is PasswordBox ||
+                (focused is ComboBox && ((ComboBox)focused).IsEditable))
                 return;
 
             var contextMenu = waveform.ContextMenu;
             contextMenu.PlacementTarget = waveform;
             contextMenu.Placement = PlacementMode.RelativePoint;
+            double markerX = sequencer.CursorPosition * sequencer.TimePixelScale -
+                trackBlocksScroller.HorizontalOffset;
             contextMenu.HorizontalOffset = Math.Max(0,
-                sequencer.CursorPosition * sequencer.TimePixelScale - trackBlocksScroller.HorizontalOffset);
+                Math.Min(markerX, Math.Max(0, waveform.ActualWidth - 20)));
             contextMenu.VerticalOffset = 25;
             contextMenu.IsOpen = true;
 
