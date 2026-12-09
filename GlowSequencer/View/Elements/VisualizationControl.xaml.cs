@@ -120,7 +120,7 @@ namespace GlowSequencer.View
 
         private void SetZoom(double value)
         {
-            zoom = Math.Max(0.25, Math.Min(4.0, value));
+            zoom = Math.Max(0.05, Math.Min(4.0, value));
             stageScaleTransform.ScaleX = zoom;
             stageScaleTransform.ScaleY = zoom;
             zoomLabel.Text = Math.Round(zoom * 100).ToString("0") + "%";
