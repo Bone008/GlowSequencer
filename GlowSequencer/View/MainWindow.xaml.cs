@@ -150,7 +150,8 @@ namespace GlowSequencer.View
 
             if (sequencer.IsPipetteActive)
             {
-                HandlePipetteQueryCursor(block, e);
+                FrameworkElement controlBlock = (FrameworkElement)VisualTreeHelper.GetChild(control, 0);
+                HandlePipetteQueryCursor(block, controlBlock, e);
                 return;
             }
 
@@ -782,16 +783,89 @@ namespace GlowSequencer.View
                 e.Cancel = true;
         }
 
-        private void HandlePipetteQueryCursor(BlockViewModel block, QueryCursorEventArgs e)
+        private void HandlePipetteQueryCursor(BlockViewModel block, FrameworkElement controlBlock, QueryCursorEventArgs e)
         {
-            if (block is ColorBlockViewModel || block is RampBlockViewModel)
+            Point localPoint = e.GetPosition(controlBlock);
+            e.Cursor = TryGetPipetteColor(block, controlBlock, localPoint, out _, out _)
+                ? Cursors.Cross
+                : Cursors.No;
+        }
+
+        // Find the actual colour block underneath the pointer. Group blocks draw their
+        // children inside nested ItemsControls, so the outer block's DataContext alone
+        // is not enough to determine which colour the user is sampling.
+        private bool TryGetPipetteColor(BlockViewModel block, FrameworkElement controlBlock, Point point,
+            out Color color, out BlockViewModel colorBlock)
+        {
+            if (block is ColorBlockViewModel directColorBlock)
             {
-                e.Cursor = Cursors.Cross;
+                color = directColorBlock.Color;
+                colorBlock = block;
+                return true;
             }
-            else
+
+            if (block is RampBlockViewModel directRampBlock)
             {
-                e.Cursor = Cursors.No;
+                color = point.X < controlBlock.ActualWidth / 2
+                    ? directRampBlock.StartColor
+                    : directRampBlock.EndColor;
+                colorBlock = block;
+                return true;
             }
+
+            ContentPresenter bestPresenter = null;
+            BlockViewModel bestBlock = null;
+            Point bestPoint = new Point();
+            int bestDepth = -1;
+
+            Action<DependencyObject, int> visit = null;
+            visit = (element, depth) =>
+            {
+                if (element is ContentPresenter presenter)
+                {
+                    BlockViewModel childBlock = presenter.DataContext as BlockViewModel;
+                    if (childBlock is ColorBlockViewModel || childBlock is RampBlockViewModel)
+                    {
+                        Point childPoint = controlBlock.TranslatePoint(point, presenter);
+                        if (childPoint.X >= 0 && childPoint.Y >= 0
+                            && childPoint.X <= presenter.ActualWidth
+                            && childPoint.Y <= presenter.ActualHeight
+                            && depth > bestDepth)
+                        {
+                            bestPresenter = presenter;
+                            bestBlock = childBlock;
+                            bestPoint = childPoint;
+                            bestDepth = depth;
+                        }
+                    }
+                }
+
+                int childCount = VisualTreeHelper.GetChildrenCount(element);
+                for (int i = 0; i < childCount; i++)
+                    visit(VisualTreeHelper.GetChild(element, i), depth + 1);
+            };
+
+            visit(controlBlock, 0);
+
+            if (bestBlock is ColorBlockViewModel nestedColorBlock)
+            {
+                color = nestedColorBlock.Color;
+                colorBlock = bestBlock;
+                return true;
+            }
+
+            if (bestBlock is RampBlockViewModel nestedRampBlock)
+            {
+                color = bestPoint.X < bestPresenter.ActualWidth / 2
+                    ? nestedRampBlock.StartColor
+                    : nestedRampBlock.EndColor;
+                colorBlock = bestBlock;
+                return true;
+            }
+
+            color = default(Color);
+            colorBlock = null;
+            return false;
         }
 
         // Pipette feature.
@@ -800,20 +874,9 @@ namespace GlowSequencer.View
             e.Handled = true;
             if (e.ChangedButton != MouseButton.Left) return;
 
-            Color color;
-            if (block is ColorBlockViewModel colorBlock)
-            {
-                color = colorBlock.Color;
-            }
-            else if (block is RampBlockViewModel rampBlock)
-            {
-                Point p = e.GetPosition(controlBlock);
-                color = (p.X < controlBlock.ActualWidth / 2 ? rampBlock.StartColor : rampBlock.EndColor);
-            }
-            else
-            {
-                return; // Unsupported block type
-            }
+            Point localPoint = e.GetPosition(controlBlock);
+            if (!TryGetPipetteColor(block, controlBlock, localPoint, out Color color, out _))
+                return;
 
             sequencer.ApplyPipetteColor(color);
             sequencer.PipetteTarget = null;
