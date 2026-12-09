@@ -280,3 +280,10 @@ Normal mouse wheel rotation advances to the next absolute 45 degree angle. Shift
 ## Playback start behaviour
 
 Every project has a permanent arrangement event at exactly 0 seconds. It is created for older projects as well as new projects and saved with the project. The event cannot be moved or deleted, but its assigned arrangement can be changed freely, including to Default or any named arrangement. A newly created event defaults to Default. When an existing project already has an event at the start, its saved arrangement assignment is preserved.
+
+
+## Creating timeline arrangement changes
+
+Creating an arrangement change always requires an explicit destination. The waveform context menu contains a **Set arrangement change here** submenu listing all available arrangements. Selecting one creates or updates the marker at the current cursor position with that arrangement. It never silently uses whichever arrangement happens to be selected in the visualisation toolbar. At 0 seconds, the permanent start marker is reassigned instead of creating a second marker.
+
+The same arrangement selection menu can be opened with **Ctrl+Shift+M**. The shortcut is ignored while a text input or combo box is being edited.
