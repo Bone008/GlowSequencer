@@ -304,8 +304,10 @@ namespace GlowSequencer.ViewModel
 
         public void MoveTrack(VisualizedTrackViewModel vm, double x, double y)
         {
-            vm.PositionX = Math.Max(0, x);
-            vm.PositionY = Math.Max(0, y);
+            // Positions are in unscaled canvas coordinates. They may be negative
+            // when the user pans the view and places a club beyond the original origin.
+            vm.PositionX = x;
+            vm.PositionY = y;
             ClubPlacement placement = GetOrCreatePlacement(vm);
             if (placement != null)
             {
