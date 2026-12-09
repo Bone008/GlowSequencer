@@ -513,6 +513,148 @@ namespace GlowSequencer.View
             return MathUtil.Clamp(MathUtil.FloorToInt(offset / globalParams.TrackDisplayHeight), 0, sequencer.Tracks.Count - 1);
         }
 
+        private void ArrangementCreateMenu_SubmenuOpened(object sender, RoutedEventArgs e)
+        {
+            var menu = sender as MenuItem;
+            if (menu == null)
+                return;
+
+            menu.Items.Clear();
+            foreach (var arrangement in sequencer.Visualization.Arrangements.ToList())
+            {
+                var item = new MenuItem { Header = arrangement.Name, Tag = arrangement };
+                item.Click += ArrangementCreateMenuItem_Click;
+                menu.Items.Add(item);
+            }
+        }
+
+        private void ArrangementCreateMenuItem_Click(object sender, RoutedEventArgs e)
+        {
+            var arrangement = (sender as MenuItem)?.Tag as GlowSequencer.Model.ClubArrangement;
+            if (arrangement != null)
+                sequencer.Visualization.AddEventAtCursor(arrangement);
+        }
+
+        private void Window_PreviewKeyDown(object sender, KeyEventArgs e)
+        {
+            if (e.Key != Key.M ||
+                Keyboard.Modifiers != (ModifierKeys.Control | ModifierKeys.Shift))
+                return;
+
+            // Do not steal the shortcut while the user is editing text or a combo box.
+            var focused = Keyboard.FocusedElement as DependencyObject;
+            if (focused is TextBoxBase || focused is PasswordBox ||
+                (focused is ComboBox && ((ComboBox)focused).IsEditable))
+                return;
+
+            // If the cursor is on an existing marker, the choices edit that marker.
+            // Otherwise, choosing an arrangement creates a new marker at the cursor.
+            double markerTolerance = sequencer.TimePixelScale > 0
+                ? 8.0 / sequencer.TimePixelScale
+                : 0.001;
+            var existingEvent = sequencer.Visualization.TimelineArrangementEvents
+                .Where(ev => Math.Abs(ev.TimeSeconds - sequencer.CursorPosition) <= markerTolerance)
+                .OrderBy(ev => Math.Abs(ev.TimeSeconds - sequencer.CursorPosition))
+                .FirstOrDefault();
+
+            // This is a dedicated layout picker, not the waveform's right-click menu.
+            var layoutMenu = new ContextMenu
+            {
+                PlacementTarget = waveform,
+                Placement = PlacementMode.RelativePoint
+            };
+
+            foreach (var arrangement in sequencer.Visualization.Arrangements.ToList())
+            {
+                var item = new MenuItem
+                {
+                    Header = arrangement.Name,
+                    IsCheckable = existingEvent != null,
+                    IsChecked = existingEvent != null && existingEvent.ArrangementId == arrangement.Id
+                };
+
+                item.Click += (menuSender, args) =>
+                {
+                    if (existingEvent != null)
+                        sequencer.Visualization.SetEventArrangement(existingEvent, arrangement);
+                    else
+                        sequencer.Visualization.AddEventAtCursor(arrangement);
+                };
+
+                layoutMenu.Items.Add(item);
+            }
+
+            double markerX = sequencer.CursorPosition * sequencer.TimePixelScale -
+                trackBlocksScroller.HorizontalOffset;
+            layoutMenu.HorizontalOffset = Math.Max(0,
+                Math.Min(markerX, Math.Max(0, waveform.ActualWidth - 20)));
+            layoutMenu.VerticalOffset = 25;
+            layoutMenu.IsOpen = true;
+
+            e.Handled = true;
+        }
+
+        private void ArrangementEvent_MouseDown(object sender, MouseButtonEventArgs e)
+        {
+            var eventViewModel = (sender as FrameworkElement)?.DataContext as ArrangementEventViewModel;
+            if (eventViewModel == null)
+                return;
+
+            sequencer.Visualization.NavigateToEvent(eventViewModel);
+            e.Handled = true;
+        }
+
+        private void ArrangementEvent_ContextMenu_Opened(object sender, RoutedEventArgs e)
+        {
+            var contextMenu = sender as ContextMenu;
+            var target = contextMenu?.PlacementTarget as FrameworkElement;
+            var eventViewModel = target?.DataContext as ArrangementEventViewModel;
+            if (contextMenu == null || eventViewModel == null)
+                return;
+
+            contextMenu.Items.Clear();
+
+            bool isFixedStartEvent = Math.Abs(eventViewModel.TimeSeconds) < 0.001f;
+
+            var chooseArrangement = new MenuItem { Header = "Use arrangement" };
+            foreach (var arrangement in sequencer.Visualization.Arrangements)
+            {
+                var item = new MenuItem
+                {
+                    Header = arrangement.Name,
+                    IsCheckable = true,
+                    IsChecked = arrangement.Id == eventViewModel.ArrangementId,
+                    IsEnabled = true
+                };
+
+                item.Click += (menuSender, args) =>
+                    sequencer.Visualization.SetEventArrangement(eventViewModel, arrangement);
+
+                chooseArrangement.Items.Add(item);
+            }
+
+            contextMenu.Items.Add(chooseArrangement);
+            contextMenu.Items.Add(new Separator());
+
+            var remove = new MenuItem
+            {
+                Header = "Remove arrangement change",
+                IsEnabled = !isFixedStartEvent
+            };
+            remove.Click += (menuSender, args) =>
+                sequencer.Visualization.DeleteEvent(eventViewModel);
+            contextMenu.Items.Add(remove);
+        }
+
+        private void ArrangementEvent_Delete_Click(object sender, RoutedEventArgs e)
+        {
+            var menuItem = sender as MenuItem;
+            var contextMenu = menuItem?.Parent as ContextMenu;
+            var eventViewModel = (contextMenu?.PlacementTarget as FrameworkElement)?.DataContext as ArrangementEventViewModel;
+            if (eventViewModel != null)
+                sequencer.Visualization.DeleteEvent(eventViewModel);
+        }
+
         private void waveform_MouseDoubleClick(object sender, MouseButtonEventArgs e)
         {
             CommandBinding_ExecuteMusicLoadFile(sender, null);

@@ -8,6 +8,7 @@
         Title="{Binding DocumentNameDecorated, StringFormat=\{0\} - Glow Sequencer}" Height="750" Width="1200"
         local:WindowSettings.Save="True"
         Closing="Window_Closing"
+        PreviewKeyDown="Window_PreviewKeyDown"
         AllowDrop="True" DragOver="Window_Drag" Drop="Window_Drop"
         DataContext="{StaticResource vm_Main}" Icon="/GlowSequencer;component/Resources/icon.ico">
 
@@ -250,7 +251,7 @@
                                 MusicSegment="{Binding ActiveMusicSegment, Mode=OneWay}"/>
 
             <!-- Music Waveform -->
-            <local:WaveformControl Grid.Column="2" Grid.Row="1"
+            <local:WaveformControl x:Name="waveform" Grid.Column="2" Grid.Row="1"
                                    Background="Transparent"
                                    MouseUp="waveform_MouseUp"
                                    MouseDoubleClick="waveform_MouseDoubleClick"
@@ -264,6 +265,9 @@
                 <local:WaveformControl.ContextMenu>
                     <ContextMenu>
                         <MenuItem Header="Add marker" Command="local:SequencerCommands.AddNote" />
+                        <MenuItem Header="Set arrangement change here"
+                                  InputGestureText="Ctrl+Shift+M"
+                                  SubmenuOpened="ArrangementCreateMenu_SubmenuOpened"/>
                         <Separator/>
                         <MenuItem Header="_Load music file ..." Command="local:SequencerCommands.MusicLoadFile" />
                         <MenuItem Header="Clear music file" Command="local:SequencerCommands.MusicClearFile" />
@@ -275,6 +279,44 @@
                     </ContextMenu>
                 </local:WaveformControl.ContextMenu>
             </local:WaveformControl>
+
+            <!-- Visual arrangement changes are displayed directly on the music waveform. -->
+            <Canvas Grid.Column="2" Grid.Row="1" Height="45" VerticalAlignment="Top"
+                    ClipToBounds="True">
+                <ItemsControl ItemsSource="{Binding Visualization.TimelineArrangementEvents}"
+                              Canvas.Left="{Binding ElementName=trackBlocksScroller, Path=HorizontalOffset, Converter={StaticResource conv_Invert}}"
+                              Width="{Binding TimelineWidth}" Height="45">
+                    <ItemsControl.ItemsPanel>
+                        <ItemsPanelTemplate>
+                            <Canvas/>
+                        </ItemsPanelTemplate>
+                    </ItemsControl.ItemsPanel>
+                    <ItemsControl.ItemContainerStyle>
+                        <Style TargetType="ContentPresenter">
+                            <Setter Property="Canvas.Left" Value="{Binding DisplayOffset}"/>
+                            <EventSetter Event="MouseLeftButtonDown" Handler="ArrangementEvent_MouseDown"/>
+                        </Style>
+                    </ItemsControl.ItemContainerStyle>
+                    <ItemsControl.ItemTemplate>
+                        <DataTemplate DataType="{x:Type vm:ArrangementEventViewModel}">
+                            <Canvas Width="16" Height="45" Background="Transparent" ClipToBounds="False" ToolTip="{Binding ArrangementName}">
+                                <Canvas.ContextMenu>
+                                    <ContextMenu Opened="ArrangementEvent_ContextMenu_Opened"/>
+                                </Canvas.ContextMenu>
+                                <Line X1="8" X2="8" Y1="0" Y2="45"
+                                      Stroke="#FF00A8FF" StrokeThickness="2"/>
+                                <Polygon Points="0,0 16,0 8,10" Fill="#FF00A8FF"/>
+                                <Border Canvas.Left="14" Canvas.Top="0"
+                                        Background="#DD202020" BorderBrush="#FF00A8FF"
+                                        BorderThickness="1" CornerRadius="3" Padding="4,1">
+                                    <TextBlock Text="{Binding ArrangementName}" Foreground="White"
+                                               FontSize="10" VerticalAlignment="Center"/>
+                                </Border>
+                            </Canvas>
+                        </DataTemplate>
+                    </ItemsControl.ItemTemplate>
+                </ItemsControl>
+            </Canvas>
 
             <ScrollViewer x:Name="trackBlocksScroller" Grid.Column="2" Grid.Row="3"
                           VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Visible" PanningMode="Both"

@@ -131,6 +131,7 @@
     <Compile Include="Audio\LoudnessHelper.cs" />
     <Compile Include="Audio\Waveform.cs" />
     <Compile Include="Audio\WaveformGenerator.cs" />
+    <Compile Include="Model\ClubArrangement.cs" />
     <Compile Include="Model\Note.cs" />
     <Compile Include="Model\TransferSettings.cs" />
     <Compile Include="TransferDirectlyController.cs" />
@@ -148,6 +149,7 @@
     <Compile Include="ViewModel\NoteViewModel.cs" />
     <Compile Include="ViewModel\TransferDirectlyViewModel.cs" />
     <Compile Include="ViewModel\VisualizationViewModel.cs" />
+    <Compile Include="ViewModel\ArrangementEventViewModel.cs" />
     <Compile Include="ViewModel\VisualizedTrackViewModel.cs" />
     <Compile Include="View\Elements\PipetteButton.xaml.cs">
       <DependentUpon>PipetteButton.xaml</DependentUpon>

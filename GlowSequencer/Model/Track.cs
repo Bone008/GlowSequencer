@@ -14,6 +14,9 @@ namespace GlowSequencer.Model
         private Timeline _timeline;
         private string _label;
 
+        /// <summary>Stable identity used only by visual arrangement data.</summary>
+        public Guid VisualizationId { get; private set; }
+
         public string Label { get { return _label; } set { SetProperty(ref _label, value); } }
 
         /// <summary>
@@ -25,6 +28,7 @@ namespace GlowSequencer.Model
         {
             _timeline = timeline;
             _label = label;
+            VisualizationId = Guid.NewGuid();
 
             Blocks = timeline.Blocks.Where(block => block.TrackNotificationPlaceholder && block.Tracks.Contains(this));
         }
@@ -43,6 +47,7 @@ namespace GlowSequencer.Model
         {
             XElement elem = new XElement("track");
             elem.SetAttributeValue("id", GetIndex());
+            elem.SetAttributeValue("visualization-id", VisualizationId.ToString("D"));
             elem.Value = _label;
 
             return elem;
@@ -50,7 +55,11 @@ namespace GlowSequencer.Model
 
         public static Track FromXML(Timeline timeline, XElement element)
         {
-            return new Track(timeline, element.Value);
+            var track = new Track(timeline, element.Value);
+            Guid visualizationId;
+            if (Guid.TryParse((string)element.Attribute("visualization-id"), out visualizationId))
+                track.VisualizationId = visualizationId;
+            return track;
         }
     }
 }

@@ -20,6 +20,11 @@ namespace GlowSequencer.Model
         public ObservableCollection<Track> Tracks { get; private set; }
         public ObservableCollection<Note> Notes { get; private set; }
 
+        /// <summary>Visual-only club arrangements saved with this project.</summary>
+        public ObservableCollection<ClubArrangement> ClubArrangements { get; private set; }
+        /// <summary>Visual-only arrangement changes scheduled in absolute music seconds.</summary>
+        public ObservableCollection<ArrangementEvent> ArrangementEvents { get; private set; }
+
         /// <summary>Name of an audio file containing music. Should be a relative path if possible.
         /// Can be null if no in-app music is desired.</summary>
         public string MusicFileName { get { return _musicFileName; } set { SetProperty(ref _musicFileName, value); } }
@@ -44,6 +49,8 @@ namespace GlowSequencer.Model
             Blocks = new ObservableCollection<Block>();
             Tracks = new ObservableCollection<Track>();
             Notes = new ObservableCollection<Note>();
+            ClubArrangements = new ObservableCollection<ClubArrangement>();
+            ArrangementEvents = new ObservableCollection<ArrangementEvent>();
             MusicSegments = new ObservableCollection<MusicSegment>();
             MusicSegments.Add(MusicSegment.CreateStandard(this)); // this is ALWAYS here, even when loading from XML
 
@@ -137,7 +144,8 @@ namespace GlowSequencer.Model
                 new XElement("tracks", Tracks.Select(g => g.ToXML()).ToArray()),
                 new XElement("blocks", Blocks.Select(b => b.ToXML()).ToArray()),
                 new XElement("notes", Notes.Select(n => n.ToXML()).ToArray()),
-                TransferSettings?.ToXML(new XElement("transfer-settings"))
+                TransferSettings?.ToXML(new XElement("transfer-settings")),
+                VisualizationToXML()
             );
         }
 
@@ -169,9 +177,38 @@ namespace GlowSequencer.Model
 
             t.TransferSettings = TransferSettings.FromXML(t, element.Element("transfer-settings"));
 
+            // This extension is optional so projects created by older versions retain their legacy behaviour.
+            XElement visualization = element.Element("visualization");
+            if (visualization != null)
+            {
+                foreach (var arrangement in visualization.Element("arrangements")?.Elements("arrangement") ?? Enumerable.Empty<XElement>())
+                    t.ClubArrangements.Add(ClubArrangement.FromXML(arrangement));
+
+                foreach (var arrangementEvent in visualization.Element("events")?.Elements("event") ?? Enumerable.Empty<XElement>())
+                {
+                    var parsedEvent = ArrangementEvent.FromXML(arrangementEvent);
+                    if (parsedEvent != null)
+                        t.ArrangementEvents.Add(parsedEvent);
+                }
+
+                // Ignore references to arrangements that do not exist, for example after manual file edits.
+                var validArrangementIds = new HashSet<Guid>(t.ClubArrangements.Select(a => a.Id));
+                for (int i = t.ArrangementEvents.Count - 1; i >= 0; i--)
+                    if (!validArrangementIds.Contains(t.ArrangementEvents[i].ArrangementId))
+                        t.ArrangementEvents.RemoveAt(i);
+            }
+
             // TODO XML load validation
 
             return t;
+        }
+
+        private XElement VisualizationToXML()
+        {
+            return new XElement("visualization",
+                new XElement("arrangements", ClubArrangements.Select(a => a.ToXML())),
+                new XElement("events", ArrangementEvents.OrderBy(e => e.Time).Select(e => e.ToXML()))
+            );
         }
 
         private static string MusicFileFromXML(XElement element, string relativePathBase)
