@@ -351,8 +351,15 @@ namespace GlowSequencer.ViewModel
 
         public void CreateArrangement()
         {
-            int number = Arrangements.Count(a => !a.IsLegacy) + 1;
-            var arrangement = CreateDefaultArrangement("Arrangement " + number);
+            int number = 1;
+            string name;
+            do
+            {
+                name = "Arrangement " + number++;
+            }
+            while (Arrangements.Any(a => string.Equals(a.Name, name, StringComparison.OrdinalIgnoreCase)));
+
+            var arrangement = CreateDefaultArrangement(name);
             Arrangements.Insert(Arrangements.Count(a => !a.IsLegacy), arrangement);
             SelectedArrangement = arrangement;
         }
