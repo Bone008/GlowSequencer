@@ -513,9 +513,52 @@ namespace GlowSequencer.View
             return MathUtil.Clamp(MathUtil.FloorToInt(offset / globalParams.TrackDisplayHeight), 0, sequencer.Tracks.Count - 1);
         }
 
-        private void AddArrangementEvent_Click(object sender, RoutedEventArgs e)
+        private void ArrangementCreateMenu_SubmenuOpened(object sender, RoutedEventArgs e)
         {
-            sequencer.Visualization.AddEventAtCursor();
+            var menu = sender as MenuItem;
+            if (menu == null)
+                return;
+
+            menu.Items.Clear();
+            foreach (var arrangement in sequencer.Visualization.Arrangements.ToList())
+            {
+                var item = new MenuItem { Header = arrangement.Name, Tag = arrangement };
+                item.Click += ArrangementCreateMenuItem_Click;
+                menu.Items.Add(item);
+            }
+        }
+
+        private void ArrangementCreateMenuItem_Click(object sender, RoutedEventArgs e)
+        {
+            var arrangement = (sender as MenuItem)?.Tag as GlowSequencer.Model.ClubArrangement;
+            if (arrangement != null)
+                sequencer.Visualization.AddEventAtCursor(arrangement);
+        }
+
+        private void Window_PreviewKeyDown(object sender, KeyEventArgs e)
+        {
+            if (e.Key != Key.M ||
+                Keyboard.Modifiers != (ModifierKeys.Control | ModifierKeys.Shift))
+                return;
+
+            // Do not steal the shortcut while the user is editing text or a combo box.
+            var focused = Keyboard.FocusedElement as DependencyObject;
+            if (focused is TextBoxBase || focused is PasswordBox || focused is ComboBox)
+                return;
+
+            var contextMenu = waveform.ContextMenu;
+            contextMenu.PlacementTarget = waveform;
+            contextMenu.Placement = PlacementMode.RelativePoint;
+            contextMenu.HorizontalOffset = Math.Max(0,
+                sequencer.CursorPosition * sequencer.TimePixelScale - trackBlocksScroller.HorizontalOffset);
+            contextMenu.VerticalOffset = 25;
+            contextMenu.IsOpen = true;
+
+            Dispatcher.BeginInvoke(new Action(() =>
+                setArrangementEventMenu.IsSubmenuOpen = true),
+                System.Windows.Threading.DispatcherPriority.Input);
+
+            e.Handled = true;
         }
 
         private void ArrangementEvent_MouseDown(object sender, MouseButtonEventArgs e)
