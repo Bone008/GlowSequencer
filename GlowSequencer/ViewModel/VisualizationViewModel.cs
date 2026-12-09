@@ -379,20 +379,26 @@ namespace GlowSequencer.ViewModel
             SelectedArrangement = Arrangements.FirstOrDefault();
         }
 
-        public void AddEventAtCursor()
+        public void AddEventAtCursor(ClubArrangement arrangement)
         {
-            if (SelectedArrangement == null)
+            if (arrangement == null || !Arrangements.Contains(arrangement))
                 return;
 
-            // Time zero is reserved for the permanent playback-start event.
+            // The permanent start event can be reassigned, but never moved or deleted.
             if (sequencer.CursorPosition < 0.001f)
             {
-                SelectedEvent = ArrangementEvents.FirstOrDefault(e => Math.Abs(e.Time) < 0.001f);
-                ApplyArrangementForTime();
+                ArrangementEvent startEvent = ArrangementEvents
+                    .FirstOrDefault(e => Math.Abs(e.Time) < 0.001f);
+                if (startEvent != null)
+                {
+                    startEvent.ArrangementId = arrangement.Id;
+                    SelectedEvent = startEvent;
+                    ApplyArrangementForTime();
+                }
                 return;
             }
 
-            var newEvent = new ArrangementEvent(sequencer.CursorPosition, SelectedArrangement.Id);
+            var newEvent = new ArrangementEvent(sequencer.CursorPosition, arrangement.Id);
             for (int i = ArrangementEvents.Count - 1; i >= 0; i--)
                 if (Math.Abs(ArrangementEvents[i].Time - newEvent.Time) < 0.001f)
                     ArrangementEvents.RemoveAt(i);
