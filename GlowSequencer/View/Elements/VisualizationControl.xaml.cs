@@ -16,6 +16,9 @@ namespace GlowSequencer.View
         private VisualizedTrackViewModel draggedTrack;
         private double zoom = 1.0;
         private Point dragOffset;
+        private bool isPanning;
+        private Point panStart;
+        private Point panOffsetStart;
         private readonly Dictionary<VisualizedTrackViewModel, int> pendingWheelDelta =
             new Dictionary<VisualizedTrackViewModel, int>();
 
@@ -111,19 +114,15 @@ namespace GlowSequencer.View
             double centerX = stageCanvas.ActualWidth / 2.0;
             double centerY = stageCanvas.ActualHeight / 2.0;
             return new Point(
-                (viewportPosition.X - centerX) / zoom + centerX,
-                (viewportPosition.Y - centerY) / zoom + centerY);
+                (viewportPosition.X - stageTranslateTransform.X) / zoom,
+                (viewportPosition.Y - stageTranslateTransform.Y) / zoom);
         }
 
         private void SetZoom(double value)
         {
             zoom = Math.Max(0.25, Math.Min(4.0, value));
-            var transform = stageItemsControl.RenderTransform as System.Windows.Media.ScaleTransform;
-            if (transform != null)
-            {
-                transform.ScaleX = zoom;
-                transform.ScaleY = zoom;
-            }
+            stageScaleTransform.ScaleX = zoom;
+            stageScaleTransform.ScaleY = zoom;
             zoomLabel.Text = Math.Round(zoom * 100).ToString("0") + "%";
         }
 
@@ -140,6 +139,40 @@ namespace GlowSequencer.View
         private void ResetZoom_Click(object sender, RoutedEventArgs e)
         {
             SetZoom(1.0);
+            stageTranslateTransform.X = 0;
+            stageTranslateTransform.Y = 0;
+        }
+
+        private void StageCanvas_PreviewMouseDown(object sender, MouseButtonEventArgs e)
+        {
+            if (e.MiddleButton != MouseButtonState.Pressed)
+                return;
+
+            isPanning = true;
+            panStart = e.GetPosition(stageCanvas);
+            panOffsetStart = new Point(stageTranslateTransform.X, stageTranslateTransform.Y);
+            stageCanvas.CaptureMouse();
+            e.Handled = true;
+        }
+
+        private void StageCanvas_PreviewMouseMove(object sender, MouseEventArgs e)
+        {
+            if (!isPanning || e.MiddleButton != MouseButtonState.Pressed)
+                return;
+
+            Point current = e.GetPosition(stageCanvas);
+            stageTranslateTransform.X = panOffsetStart.X + current.X - panStart.X;
+            stageTranslateTransform.Y = panOffsetStart.Y + current.Y - panStart.Y;
+        }
+
+        private void StageCanvas_PreviewMouseUp(object sender, MouseButtonEventArgs e)
+        {
+            if (e.ChangedButton != MouseButton.Middle || !isPanning)
+                return;
+
+            isPanning = false;
+            stageCanvas.ReleaseMouseCapture();
+            e.Handled = true;
         }
 
         private void StageCanvas_PreviewMouseWheel(object sender, MouseWheelEventArgs e)
